@@ -3,7 +3,7 @@
 A tidy, vertical app launcher for Windows 11 that sits on the edge of your screen.
 
 LaunchToaster keeps your apps in a single column of icons along the left or right edge. Your
-favourites are pinned at the top. Everything else lives in **groups**, one coloured tile each, which
+favorites are pinned at the top. Everything else lives in **groups**, one coloured tile each, which
 open beside the column when you click them or rest the cursor on them. It doesn't replace the Start
 menu or the taskbar. It gives your apps, links and working files a well-organized home so they stop
 piling up on the desktop.

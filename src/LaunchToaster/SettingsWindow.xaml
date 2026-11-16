@@ -50,7 +50,7 @@
                     <RadioButton x:Name="PanelRadio" Content="Panel" GroupName="Layout" Checked="Layout_Changed"/>
                 </StackPanel>
                 <TextBlock Style="{StaticResource Hint}"
-                           Text="Column: one icon wide, centred on the edge; a group opens beside it. Panel: a wider grid where groups open in place."/>
+                           Text="Column: one icon wide, centered on the edge; a group opens beside it. Panel: a wider grid where groups open in place."/>
                 <CheckBox x:Name="HoverGroupsCheck" Content="Open groups on hover" Click="HoverGroups_Click"/>
                 <TextBlock Style="{StaticResource Hint}" Margin="24,0,0,4"
                            Text="Rest the cursor on a group to open it. It closes soon after the cursor moves away from the group and its apps. Click the group, or anything in it, to keep it open."/>
@@ -158,7 +158,7 @@
                         <ComboBoxItem Content="Same as Windows"/>
                         <ComboBoxItem Content="Light"/>
                         <ComboBoxItem Content="Dark"/>
-                        <ComboBoxItem Content="Windows theme colours"/>
+                        <ComboBoxItem Content="Windows theme colors"/>
                     </ComboBox>
                     <TextBlock Grid.Row="3" Style="{StaticResource Label}" Text="Shelf icons"/>
                     <Slider x:Name="ShelfSlider" Grid.Row="3" Grid.Column="1" Minimum="16" Maximum="128" SmallChange="2" LargeChange="8"

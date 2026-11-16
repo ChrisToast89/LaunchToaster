@@ -7,7 +7,7 @@ public enum DockMode { Docked, Summoned }
 
 public enum DockEdge { Left, Right }
 
-/// <summary>Windows: the colours of the current Windows theme (the Start menu's accent shades).</summary>
+/// <summary>Windows: the colors of the current Windows theme (the Start menu's accent shades).</summary>
 public enum ThemeChoice { System, Light, Dark, Windows }
 
 /// <summary>
@@ -25,7 +25,7 @@ public sealed class GroupStyle
     /// <summary>Icon-font glyph as hex, e.g. "E943". Null = picked from the group's name.</summary>
     public string? Glyph { get; set; }
 
-    /// <summary>Tile colour as #RRGGBB. Null = picked from the group's name.</summary>
+    /// <summary>Tile color as #RRGGBB. Null = picked from the group's name.</summary>
     public string? Color { get; set; }
 
     /// <summary>Show a 3×3 preview of the group's apps instead of a glyph.</summary>

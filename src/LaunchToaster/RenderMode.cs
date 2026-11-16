@@ -55,7 +55,7 @@ static class RenderMode
         {
             case "glyphs":
             {
-                // Developer aid: a labelled grid of icon-font codepoints, to pick group icons from.
+                // Developer aid: a labeled grid of icon-font codepoints, to pick group icons from.
                 var wrap = new WrapPanel();
                 foreach (var hex in (Opt("--codes") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
                 {
@@ -119,7 +119,7 @@ static class RenderMode
                 content = panel;
                 if (panel.ColumnLayout)
                 {
-                    // Draw the column at its real width, centred, with any open flyout beside it placed
+                    // Draw the column at its real width, centered, with any open flyout beside it placed
                     // as it is live (the render's height stands in for the screen's work area).
                     panel.Width = settings.ShelfIconSize + 12;
                     panel.VerticalAlignment = VerticalAlignment.Center;

@@ -123,7 +123,7 @@ sealed class Tray : IDisposable
         return _images[path] = img;
     }
 
-    /// <summary>The group's coloured tile with its glyph, drawn small for the menu.</summary>
+    /// <summary>The group's colored tile with its glyph, drawn small for the menu.</summary>
     Image? GroupImage(SectionVM group)
     {
         var key = "group:" + group.SettingsKey + "|" + group.Glyph + "|" + group.TileBrush;

@@ -201,7 +201,7 @@ public partial class ShelfPanel : UserControl
     double FolderSize => _settings.ShelfIconSize;
 
     /// <summary>
-    /// Colours for groups without one of their own: shades of the Windows accent (top to bottom of
+    /// Colors for groups without one of their own: shades of the Windows accent (top to bottom of
     /// the shelf) under the Windows theme, otherwise the fixed palette with no two groups alike.
     /// </summary>
     void ComputeAutoColors()
@@ -218,13 +218,13 @@ public partial class ShelfPanel : UserControl
 
     static string Hex(Color c) => $"#{c.R:X2}{c.G:X2}{c.B:X2}";
 
-    /// <summary>Re-colours the group tiles (after a theme or accent change).</summary>
+    /// <summary>Recolors the group tiles (after a theme or accent change).</summary>
     public void RestyleGroups()
     {
         ComputeAutoColors();
         foreach (var s in _sections) StyleGroup(s);
     }
-    /// <summary>Applies the group's glyph, colour and preview choice to its folder tile.</summary>
+    /// <summary>Applies the group's glyph, color and preview choice to its folder tile.</summary>
     void StyleGroup(SectionVM s)
     {
         var style = s.IsVirtual ? null : _settings.GetGroupStyle(s.SettingsKey);
@@ -1754,7 +1754,7 @@ public partial class ShelfPanel : UserControl
         }
         catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223)
         {
-            // The UAC prompt was cancelled.
+            // The UAC prompt was canceled.
         }
         catch (Exception ex)
         {

@@ -3,13 +3,13 @@
 A tidy, vertical app launcher for Windows 11 that sits on the edge of your screen.
 
 LaunchToaster keeps your apps in a single column of icons along the left or right edge. Your
-favorites are pinned at the top. Everything else lives in **groups**, one coloured tile each, which
+favorites are pinned at the top. Everything else lives in **groups**, one colored tile each, which
 open beside the column when you click them or rest the cursor on them. It doesn't replace the Start
 menu or the taskbar. It gives your apps, links and working files a well-organized home so they stop
 piling up on the desktop.
 
 <p>
-  <img src="docs/screenshots/column-windows.png" width="330" alt="LaunchToaster on the left edge in Windows accent colours, with the Office group open in a flyout">
+  <img src="docs/screenshots/column-windows.png" width="330" alt="LaunchToaster on the left edge in Windows accent colors, with the Office group open in a flyout">
   <img src="docs/screenshots/subfolder.png" width="330" alt="A Screenshots folder link open inside the Office group, listed newest first">
   <img src="docs/screenshots/column-dark.png" width="330" alt="LaunchToaster in the dark theme with the Internet group open">
 </p>
@@ -26,11 +26,11 @@ piling up on the desktop.
   date. Files open with their usual app and drag out as ordinary files.
 - **Type to launch.** Start typing anywhere on the shelf. Initials work too: `vs` finds Visual Studio.
 - **Your icons, your way.** Sizes from 16 to 128 px for the shelf, each group and sub-folder lists.
-  Pick a symbol and colour for each group, and any icon for any app. Icon packs are supported,
+  Pick a symbol and color for each group, and any icon for any app. Icon packs are supported,
   including Stardock IconPackager `.ip` packages.
 - **Docked or summoned.** Reserve a strip of the screen like the taskbar, or keep the shelf hidden
   until you double-tap Ctrl or rest on the edge handle.
-- **Follows Windows.** It uses your accent colour (like the Start menu) or light and dark themes,
+- **Follows Windows.** It uses your accent color (like the Start menu) or light and dark themes,
   handles per-monitor scaling, and copes with Explorer restarts and fullscreen games.
 - **One-step import** from your desktop, Start menu and Store apps, with a review before anything
   changes and an undo afterwards.

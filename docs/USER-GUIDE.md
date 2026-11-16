@@ -29,14 +29,14 @@ From top to bottom, the column holds:
 1. **Search** (the magnifier).
 2. **Pinned apps**: the apps you use most, always in view.
 3. A thin divider.
-4. **Groups**: one coloured tile per group. Hover over a tile to see its name.
+4. **Groups**: one colored tile per group. Hover over a tile to see its name.
 5. **Pin and ⋯**: switch between docked and summoned, and open the menu (Settings, Import, New group and more).
 
 Search, pin and ⋯ stay hidden until the cursor rests on the shelf for a moment, so the column is just
 your icons. You can turn that off in Settings > Layout > **Show buttons only on hover**.
 
-With the default **Windows theme colours**, the flyouts and group tiles use your Windows accent
-colour, like the Start menu. Settings > Appearance > Theme also offers Light, Dark and Same as Windows.
+With the default **Windows theme colors**, the flyouts and group tiles use your Windows accent
+color, like the Start menu. Settings > Appearance > Theme also offers Light, Dark and Same as Windows.
 
 ## Getting your apps in
 
@@ -159,7 +159,7 @@ sub-folders by name but doesn't look inside them.
   open flyout.
 - **Sub-folder lists**: Ctrl+wheel over an open sub-folder.
 
-**A group's tile.** Right-click a group > **Change icon…** to pick a symbol and a colour. **Show apps on
+**A group's tile.** Right-click a group > **Change icon…** to pick a symbol and a color. **Show apps on
 the tile** turns the tile into a small preview of the group's first nine apps instead.
 
 <img src="screenshots/app-icon-picker.png" width="480" alt="The app icon picker for Firefox, showing the 15 icons inside firefox.exe">

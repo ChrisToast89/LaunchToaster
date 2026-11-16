@@ -46,7 +46,7 @@ LaunchToaster keeps, and its command-line options.
 
 | Setting | Default | What it does |
 |---|---|---|
-| Theme | Windows theme colours | **Windows theme colours** uses the Start menu's accent palette, and group tiles take shades of your accent. **Same as Windows**, **Light** and **Dark** use neutral colours, with a distinct colour per group |
+| Theme | Windows theme colors | **Windows theme colors** uses the Start menu's accent palette, and group tiles take shades of your accent. **Same as Windows**, **Light** and **Dark** use neutral colors, with a distinct color per group |
 | Background | None | **None**: icons float on the desktop. **See-through** or **Solid** put a panel behind them |
 | Icons in groups | 44 px | Default icon size inside open groups (16–128) |
 | Shelf icons | 44 px | Size of pinned apps and group tiles in the column (16–128) |
@@ -84,7 +84,7 @@ the Settings window:
 
 | Setting | Where |
 |---|---|
-| A group's icon, colour, or app-preview tile | Right-click the group > Change icon… / Show apps on the tile |
+| A group's icon, color, or app-preview tile | Right-click the group > Change icon… / Show apps on the tile |
 | A group's own icon size | Right-click the group > Icon size in this group, or Ctrl+wheel over its flyout |
 | A group's layout | Right-click the group > Show apps as > Icons / Icons with names / List |
 | Group order and app order | Drag them, or right-click > Move up / Move down / Sort A to Z |
@@ -170,7 +170,7 @@ pixel).
 |---|---|
 | `--library <folder>` | Render this library instead of yours |
 | `--theme windows\|light\|dark` | Theme |
-| `--backdrop #RRGGBB` | Colour standing in for the wallpaper |
+| `--backdrop #RRGGBB` | Color standing in for the wallpaper |
 | `--width N --height N --scale N` | Image size in DIPs, and pixel scale (default 280 × 900 at 1.5) |
 | `--icon N`, `--shelf-icon N` | Icon sizes |
 | `--layout column\|panel`, `--background none\|translucent\|solid`, `--names` | Layout and look |

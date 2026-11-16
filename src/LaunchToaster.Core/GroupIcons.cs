@@ -4,7 +4,7 @@ namespace LaunchToaster.Core;
 
 /// <summary>
 /// Default look for group tiles: a glyph from Windows' built-in icon font (Segoe Fluent Icons on
-/// Windows 11, Segoe MDL2 Assets on Windows 10, so nothing is bundled) and a colour, both picked
+/// Windows 11, Segoe MDL2 Assets on Windows 10, so nothing is bundled) and a color, both picked
 /// from the group's name so a group is recognisable without a label.
 /// </summary>
 public static class GroupIcons
@@ -22,7 +22,7 @@ public static class GroupIcons
         "EB51", "E7C1", "E81E", "E781", "E8B7", "E8F4", "E823", "E81C", "E718", "ED54", "E9A9", "E8A1",
     };
 
-    /// <summary>Tile colours: muted enough to sit on any wallpaper, distinct enough to tell apart.</summary>
+    /// <summary>Tile colors: muted enough to sit on any wallpaper, distinct enough to tell apart.</summary>
     public static readonly string[] Palette =
     {
         "#3B78E7", "#8B5CF6", "#D9467A", "#D64545", "#E07B39", "#C9971C", "#3A9E5C", "#1F9C9C", "#5B6B7F",
@@ -30,9 +30,9 @@ public static class GroupIcons
     };
 
     /// <summary>
-    /// Automatic colours for a set of groups: each starts from its name's colour and moves to the
-    /// next unused one on a clash, so neighbouring groups don't share a colour. Groups with a
-    /// colour the user picked keep it and reserve it.
+    /// Automatic colors for a set of groups: each starts from its name's color and moves to the
+    /// next unused one on a clash, so neighboring groups don't share a color. Groups with a
+    /// color the user picked keep it and reserve it.
     /// </summary>
     public static Dictionary<string, string> AssignColors(IEnumerable<string> groups, Func<string, string?> chosen)
     {
@@ -88,7 +88,7 @@ public static class GroupIcons
         return FolderGlyph;
     }
 
-    /// <summary>Same name → same colour, every run (not string.GetHashCode, which is randomised per process).</summary>
+    /// <summary>Same name → same color, every run (not string.GetHashCode, which is randomized per process).</summary>
     public static string ColorFor(string groupName)
     {
         uint h = 2166136261;

@@ -87,7 +87,7 @@ public partial class App : Application
         Theme.Apply(_settings.Theme);
         SystemEvents.UserPreferenceChanged += (_, a) =>
         {
-            // Windows light/dark or accent colour changed.
+            // Windows light/dark or accent color changed.
             if (a.Category is UserPreferenceCategory.General or UserPreferenceCategory.Color or UserPreferenceCategory.VisualStyle)
                 Dispatcher.BeginInvoke(() => Theme.Apply(_settings.Theme));
         };

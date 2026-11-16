@@ -24,7 +24,7 @@ static class AppIconPicker
     public sealed record Result(string? Spec);
 
     /// <param name="current">The icon chosen now, or null for the app's own.</param>
-    /// <returns>Null if cancelled; otherwise the new choice (Spec null = use the app's own icon).</returns>
+    /// <returns>Null if canceled; otherwise the new choice (Spec null = use the app's own icon).</returns>
     /// <param name="show">Shows the window (default: as a dialog); render mode substitutes its own.</param>
     public static Result? Ask(Window? owner, string appName, string shortcutPath, string? current, Func<Window, bool?>? show = null)
     {

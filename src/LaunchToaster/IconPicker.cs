@@ -8,12 +8,12 @@ using GroupStyle = LaunchToaster.Core.GroupStyle;
 
 namespace LaunchToaster;
 
-/// <summary>Pick a group's tile: a glyph from the Windows icon font and a colour, or a preview of its apps.</summary>
+/// <summary>Pick a group's tile: a glyph from the Windows icon font and a color, or a preview of its apps.</summary>
 static class IconPicker
 {
     static readonly FontFamily IconFont = new("Segoe Fluent Icons, Segoe MDL2 Assets");
 
-    /// <returns>The chosen style; null if cancelled. "Reset" returns an empty style (back to automatic).</returns>
+    /// <returns>The chosen style; null if canceled. "Reset" returns an empty style (back to automatic).</returns>
     public static GroupStyle? Ask(Window? owner, string group, string glyph, string color, bool preview, System.Collections.Generic.IEnumerable<string>? themeColors = null)
     {
         string chosenGlyph = glyph, chosenColor = color;
@@ -59,7 +59,7 @@ static class IconPicker
                 Template = SwatchTemplate(),
                 ToolTip = hex,
             };
-            System.Windows.Automation.AutomationProperties.SetName(swatch, $"Colour {hex}");
+            System.Windows.Automation.AutomationProperties.SetName(swatch, $"Color {hex}");
             swatch.Click += (_, _) => { chosenColor = h; Refresh(); };
             colors.Children.Add(swatch);
         }
@@ -68,7 +68,7 @@ static class IconPicker
 
         var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 84, Margin = new Thickness(8, 0, 0, 0) };
         var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 84, Margin = new Thickness(8, 0, 0, 0) };
-        var reset = new Button { Content = "Automatic", MinWidth = 84, ToolTip = "Pick the icon and colour from the group's name" };
+        var reset = new Button { Content = "Automatic", MinWidth = 84, ToolTip = "Pick the icon and color from the group's name" };
         var buttons = new DockPanel { Margin = new Thickness(0, 18, 0, 0), LastChildFill = false };
         DockPanel.SetDock(reset, Dock.Left);
         DockPanel.SetDock(cancel, Dock.Right);

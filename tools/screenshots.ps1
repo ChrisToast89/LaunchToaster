@@ -21,7 +21,7 @@ if (-not $Exe) {
 }
 $out = Join-Path $root 'docs\screenshots'
 New-Item -ItemType Directory -Force $out | Out-Null
-$wall = '#8E9AA6'   # a plain grey stands in for the wallpaper behind the floating icons
+$wall = '#8E9AA6'   # a plain gray stands in for the wallpaper behind the floating icons
 
 function Shot([string]$name, [string[]]$arguments) {
     $png = Join-Path $out $name

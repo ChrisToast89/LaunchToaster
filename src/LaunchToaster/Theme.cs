@@ -6,7 +6,7 @@ using Microsoft.Win32;
 
 namespace LaunchToaster;
 
-/// <summary>Panel colours: light or dark, following Windows unless the user picked one.</summary>
+/// <summary>Panel colors: light or dark, following Windows unless the user picked one.</summary>
 static class Theme
 {
     public static bool SystemIsDark()
@@ -19,7 +19,7 @@ static class Theme
         catch { return false; }
     }
 
-    /// <summary>The Windows accent colour, or a default blue when it can't be read.</summary>
+    /// <summary>The Windows accent color, or a default blue when it can't be read.</summary>
     static Color AccentColor(bool dark)
     {
         try
@@ -61,11 +61,11 @@ static class Theme
     /// <summary>The Windows accent shades while the Windows theme is in use; null otherwise.</summary>
     public static Color[]? Shades { get; private set; }
 
-    /// <summary>Raised after colours change (theme switched, or the Windows accent changed).</summary>
+    /// <summary>Raised after colors change (theme switched, or the Windows accent changed).</summary>
     public static event Action? Changed;
 
     /// <summary>
-    /// Automatic group-tile colour under the Windows theme: a calm run of the accent from its mid
+    /// Automatic group-tile color under the Windows theme: a calm run of the accent from its mid
     /// shade at the top of the shelf to its deep shade at the bottom. Null when not using it.
     /// </summary>
     public static Color? GroupShade(int index, int count)
@@ -75,11 +75,11 @@ static class Theme
         return Mix(p[2], p[5], t);
     }
 
-    /// <summary>The tile colour for computed groups such as Recent.</summary>
+    /// <summary>The tile color for computed groups such as Recent.</summary>
     public static Color? NeutralShade => Shades is { } p ? Mix(p[5], p[6], 0.5) : null;
 
     /// <summary>
-    /// The eight accent shades Windows derives from the accent colour (lightest to darkest, then a
+    /// The eight accent shades Windows derives from the accent color (lightest to darkest, then a
     /// complement). The Start menu and taskbar are drawn from these when the accent is shown on them.
     /// </summary>
     static Color[]? WindowsPalette()

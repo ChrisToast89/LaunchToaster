@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2
+
+- **American English throughout.** The app, docs and changelog now use US spellings: "Windows theme colors", "centered", and "color" in the group icon picker and its screen-reader labels.
+
 ## 0.7.1
 
 First public release: 0.7.0 with a test fixed so it passes on GitHub's Windows Server build machines, which don't have Calculator. Nothing in the app changed.
@@ -70,13 +74,13 @@ The release content (not published on its own).
 
 ## 0.6.2
 
-- **Group tiles follow the Windows theme.** With Windows theme colours, groups without a colour of their own use shades of your accent, from the mid shade at the top of the shelf to the deep shade at the bottom. They recolour when you change the Windows accent. Under the other themes, tiles keep the distinct multi-colour palette.
-- The icon picker offers your accent's shades first, then the other colours. A colour you pick for a group always wins.
+- **Group tiles follow the Windows theme.** With Windows theme colors, groups without a color of their own use shades of your accent, from the mid shade at the top of the shelf to the deep shade at the bottom. They recolor when you change the Windows accent. Under the other themes, tiles keep the distinct multi-color palette.
+- The icon picker offers your accent's shades first, then the other colors. A color you pick for a group always wins.
 
 ## 0.6.1
 
-- **Windows theme colours (new default).** The shelf, flyouts and search use the Start menu's palette: the dark accent shade behind, white text, the light accent for highlights. Pick it, or Light, Dark or Same as Windows, in Settings > Appearance > Theme.
-- A group's flyout now opens with its top-left corner level with the icon you clicked, instead of centred on it.
+- **Windows theme colors (new default).** The shelf, flyouts and search use the Start menu's palette: the dark accent shade behind, white text, the light accent for highlights. Pick it, or Light, Dark or Same as Windows, in Settings > Appearance > Theme.
+- A group's flyout now opens with its top-left corner level with the icon you clicked, instead of centered on it.
 - Search no longer opens when the shelf is shown. It opens when you start typing, click the magnifier, or choose Search from the tray. It closes on its own after 10 quiet seconds, or when you press Enter.
 
 ## 0.6.0
@@ -98,7 +102,7 @@ The release content (not published on its own).
 
 ## 0.5.0
 
-- **Column layout (new default).** The shelf is one icon wide: pinned apps, then group icons, centred on the edge at the handle's height. Search sits on top, and the mode and menu buttons at the bottom.
+- **Column layout (new default).** The shelf is one icon wide: pinned apps, then group icons, centered on the edge at the handle's height. Search sits on top, and the mode and menu buttons at the bottom.
   - Clicking a group opens its apps in a flyout beside the column. Click an app to launch it. Click the group again, press Esc or click elsewhere to close the flyout.
   - Search (click the magnifier or just start typing) opens in the same flyout.
   - The flyout is up to five icons wide and scrolls if a group is very large.
@@ -106,8 +110,8 @@ The release content (not published on its own).
 
 ## 0.4.0
 
-- **Groups are icons.** Each group is one coloured tile with a symbol from the Windows icon font, chosen from the group's name (Development {}, Games, Graphics, Internet, System and so on). Groups never share a colour, and the name shows on hover.
-  - Right-click a group > **Change icon…** to pick a symbol and colour, or to show a preview of the group's apps instead.
+- **Groups are icons.** Each group is one colored tile with a symbol from the Windows icon font, chosen from the group's name (Development {}, Games, Graphics, Internet, System and so on). Groups never share a color, and the name shows on hover.
+  - Right-click a group > **Change icon…** to pick a symbol and color, or to show a preview of the group's apps instead.
 - **No headings or wasted space.**
   - The "Pinned" and "Groups" headings are gone. Pinned apps sit at the top, separated by a thin line, and disappear when there are none.
   - Recent is now a group (clock icon).
@@ -148,7 +152,7 @@ The release content (not published on its own).
 - **Search.** Initials match ("vs" → Visual Studio), and the match Enter will launch is highlighted.
 - **Missing apps.** Shortcuts whose app was uninstalled are dimmed, and you can remove them all at once.
 - **Windows integration.**
-  - Follows the Windows accent colour, and you can choose light or dark instead of following Windows.
+  - Follows the Windows accent color, and you can choose light or dark instead of following Windows.
   - Re-docks after Explorer restarts.
   - Exits cleanly when you sign out or when an installer closes it.
 - **Right-click menu.** Pin, Properties, and "Move to > New section…" for apps.

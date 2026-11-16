@@ -1,11 +1,15 @@
 # Changelog
 
+## 0.7.1
+
+First public release: 0.7.0 with a test fixed so it passes on GitHub's Windows Server build machines, which don't have Calculator. Nothing in the app changed.
+
 ## 0.7.0
 
-First public release.
+The release content (not published on its own).
 
 - **MIT License**, with [third-party notices](THIRD-PARTY-NOTICES.md) for the bundled .NET runtime, plus trademark notes.
-- **Setup:** `LaunchToaster-0.7.0-setup.exe` installs per user, without an admin prompt.
+- **Setup:** `LaunchToaster-<version>-setup.exe` installs per user, without an admin prompt.
   - It asks a running copy to exit before upgrading, and offers start-at-sign-in (ticked by default).
   - Uninstalling keeps your library and asks before removing settings.
 - **Documentation:**

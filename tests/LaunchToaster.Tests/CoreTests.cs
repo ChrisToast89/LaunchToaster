@@ -224,13 +224,23 @@ public class LibraryTests : IDisposable
     [Fact]
     public void Shortcut_to_an_installed_store_app_is_not_broken()
     {
-        const string calculator = "Microsoft.WindowsCalculator_8wekyb3d8bbwe!App";
-        Directory.CreateDirectory(_root);
-        var link = Path.Combine(_root, "Calculator.lnk");
-        ShellLink.CreateFromParsingName(link, @"shell:AppsFolder\" + calculator);
-        Assert.Equal(calculator, ShellLink.ReadAppId(link), ignoreCase: true);
-        Assert.False(Library.IsBroken(link));
         Assert.False(ShellLink.AppInstalled("Bogus.NotAnApp_123!App"));
+
+        // Use whichever of these the machine has: Windows Server build agents lack Calculator.
+        var appId = new[]
+        {
+            "Microsoft.WindowsCalculator_8wekyb3d8bbwe!App",
+            "Microsoft.Windows.Explorer",
+            "Microsoft.Windows.ControlPanel",
+            "windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel",
+        }.FirstOrDefault(ShellLink.AppInstalled);
+        if (appId == null) return;   // no Apps folder entries at all (e.g. Server Core): nothing to check
+
+        Directory.CreateDirectory(_root);
+        var link = Path.Combine(_root, "App.lnk");
+        ShellLink.CreateFromParsingName(link, @"shell:AppsFolder\" + appId);
+        Assert.Equal(appId, ShellLink.ReadAppId(link), ignoreCase: true);
+        Assert.False(Library.IsBroken(link));
     }
 
     [Fact]

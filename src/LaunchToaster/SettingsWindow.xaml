@@ -1,0 +1,222 @@
+<Window x:Class="LaunchToaster.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="LaunchToaster settings"
+        Width="520" Height="720" MinWidth="440" MinHeight="400"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13">
+    <Window.Resources>
+        <Style x:Key="Heading" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,18,0,8"/>
+        </Style>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Opacity" Value="0.7"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,2,0,6"/>
+        </Style>
+        <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+            <Setter Property="Margin" Value="0,4"/>
+        </Style>
+        <Style TargetType="RadioButton" BasedOn="{StaticResource {x:Type RadioButton}}">
+            <Setter Property="Margin" Value="0,2,16,2"/>
+        </Style>
+    </Window.Resources>
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Padding="20,12" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource PanelEdge}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Close" MinWidth="90" IsCancel="True" IsDefault="True" Click="Close_Click"/>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="VersionText" VerticalAlignment="Center" Opacity="0.7"/>
+                    <TextBlock VerticalAlignment="Center" Margin="12,0,0,0">
+                        <Hyperlink Click="DataFolder_Click">Settings and logs folder</Hyperlink>
+                    </TextBlock>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="20,0,20,20">
+
+                <TextBlock Style="{StaticResource Heading}" Text="Layout"/>
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="ColumnRadio" Content="Column" GroupName="Layout" Checked="Layout_Changed"/>
+                    <RadioButton x:Name="PanelRadio" Content="Panel" GroupName="Layout" Checked="Layout_Changed"/>
+                </StackPanel>
+                <TextBlock Style="{StaticResource Hint}"
+                           Text="Column: one icon wide, centred on the edge; a group opens beside it. Panel: a wider grid where groups open in place."/>
+                <CheckBox x:Name="HoverGroupsCheck" Content="Open groups on hover" Click="HoverGroups_Click"/>
+                <TextBlock Style="{StaticResource Hint}" Margin="24,0,0,4"
+                           Text="Rest the cursor on a group to open it. It closes soon after the cursor moves away from the group and its apps. Click the group, or anything in it, to keep it open."/>
+                <Grid Margin="24,2,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="86"/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="64"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource Label}" Text="Hover time"/>
+                    <Slider x:Name="GroupHoverSlider" Grid.Column="1" Minimum="100" Maximum="1500" SmallChange="50" LargeChange="100"
+                            IsSnapToTickEnabled="True" TickFrequency="50" VerticalAlignment="Center" ValueChanged="GroupHover_Changed"
+                            AutomationProperties.Name="Group hover time"/>
+                    <TextBlock x:Name="GroupHoverValue" Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right"/>
+                </Grid>
+                <CheckBox x:Name="HoverButtonsCheck" Content="Show buttons only on hover" Click="HoverButtons_Click"/>
+                <TextBlock Style="{StaticResource Hint}" Margin="24,0,0,4"
+                           Text="The search, pin and ⋯ buttons appear when the cursor rests on the shelf for the handle's hover time (under Showing and hiding) and hide soon after it leaves. Typing still opens search."/>
+
+                <TextBlock Style="{StaticResource Heading}" Text="Placement"/>
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="DockedRadio" Content="Docked" GroupName="Mode" Checked="Mode_Changed"/>
+                    <RadioButton x:Name="SummonedRadio" Content="Summoned" GroupName="Mode" Checked="Mode_Changed"/>
+                </StackPanel>
+                <TextBlock Style="{StaticResource Hint}"
+                           Text="Docked reserves a strip of the screen like the taskbar does. Summoned stays hidden until you double-tap Ctrl, use the key shortcut, or hover the edge handle."/>
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110"/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="56"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Style="{StaticResource Label}" Text="Screen edge"/>
+                    <ComboBox x:Name="EdgeCombo" Grid.Column="1" Margin="0,4" SelectionChanged="Edge_Changed">
+                        <ComboBoxItem Content="Left"/>
+                        <ComboBoxItem Content="Right"/>
+                    </ComboBox>
+                    <TextBlock Grid.Row="1" Style="{StaticResource Label}" Text="Monitor"/>
+                    <ComboBox x:Name="MonitorCombo" Grid.Row="1" Grid.Column="1" Margin="0,4" SelectionChanged="Monitor_Changed"/>
+                    <TextBlock Grid.Row="2" Style="{StaticResource Label}" Text="Width"/>
+                    <Slider x:Name="WidthSlider" Grid.Row="2" Grid.Column="1" Minimum="160" Maximum="600" SmallChange="10" LargeChange="40"
+                            IsSnapToTickEnabled="True" TickFrequency="10" VerticalAlignment="Center" ValueChanged="Width_Changed"
+                            AutomationProperties.Name="Shelf width"/>
+                    <TextBlock x:Name="WidthValue" Grid.Row="2" Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right"/>
+                </Grid>
+
+                <TextBlock Style="{StaticResource Heading}" Text="Showing and hiding"/>
+                <CheckBox x:Name="DoubleTapCheck" Content="Double-tap Ctrl to show or hide the shelf" Click="DoubleTap_Click"/>
+                <TextBlock Style="{StaticResource Hint}" Text="Tap Ctrl twice quickly. It doesn't interfere with Ctrl shortcuts like Ctrl+C."/>
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110"/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource Label}" Text="Key shortcut"/>
+                    <TextBox x:Name="HotKeyBox" Grid.Column="1" IsReadOnly="True" IsReadOnlyCaretVisible="False"
+                             PreviewKeyDown="HotKey_PreviewKeyDown" AutomationProperties.Name="Hotkey. Focus and press a key combination."/>
+                    <Button Grid.Column="2" Content="Clear" Margin="8,0,0,0" Click="HotKeyClear_Click"/>
+                </Grid>
+                <TextBlock x:Name="HotKeyHint" Style="{StaticResource Hint}" Text="Click the box and press a key combination, e.g. Ctrl+Alt+Space."/>
+                <CheckBox x:Name="HandleCheck" Content="Show a handle on the screen edge (summoned mode)" Click="Handle_Click"/>
+                <TextBlock Style="{StaticResource Hint}" Margin="24,0,0,4"
+                           Text="Rest the cursor on the handle to peek at the shelf; it hides again when the cursor leaves. Click the handle to open the shelf. Drag it to move it along the edge."/>
+                <Grid Margin="24,2,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="86"/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="64"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource Label}" Text="Hover time"/>
+                    <Slider x:Name="DwellSlider" Grid.Column="1" Minimum="100" Maximum="1500" SmallChange="50" LargeChange="100"
+                            IsSnapToTickEnabled="True" TickFrequency="50" VerticalAlignment="Center" ValueChanged="Dwell_Changed"
+                            AutomationProperties.Name="Handle hover time"/>
+                    <TextBlock x:Name="DwellValue" Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right"/>
+                </Grid>
+                <CheckBox x:Name="HideAfterLaunchCheck" Content="Hide after launching an app (summoned mode)" Click="HideAfterLaunch_Click"/>
+
+                <TextBlock Style="{StaticResource Heading}" Text="Appearance"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110"/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="56"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="2" Style="{StaticResource Label}" Text="Background"/>
+                    <ComboBox x:Name="BackgroundCombo" Grid.Row="2" Grid.Column="1" Margin="0,4" SelectionChanged="Background_Changed">
+                        <ComboBoxItem Content="None (icons float on the desktop)"/>
+                        <ComboBoxItem Content="See-through"/>
+                        <ComboBoxItem Content="Solid"/>
+                    </ComboBox>
+                    <TextBlock Style="{StaticResource Label}" Text="Theme"/>
+                    <ComboBox x:Name="ThemeCombo" Grid.Column="1" Margin="0,4" SelectionChanged="Theme_Changed">
+                        <ComboBoxItem Content="Same as Windows"/>
+                        <ComboBoxItem Content="Light"/>
+                        <ComboBoxItem Content="Dark"/>
+                        <ComboBoxItem Content="Windows theme colours"/>
+                    </ComboBox>
+                    <TextBlock Grid.Row="3" Style="{StaticResource Label}" Text="Shelf icons"/>
+                    <Slider x:Name="ShelfSlider" Grid.Row="3" Grid.Column="1" Minimum="16" Maximum="128" SmallChange="2" LargeChange="8"
+                            IsSnapToTickEnabled="True" TickFrequency="2" VerticalAlignment="Center" ValueChanged="Shelf_Changed"
+                            AutomationProperties.Name="Shelf icon size"/>
+                    <TextBlock x:Name="ShelfValue" Grid.Row="3" Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right"/>
+                    <TextBlock Grid.Row="1" Style="{StaticResource Label}" Text="Icons in groups"/>
+                    <Slider x:Name="IconSlider" Grid.Row="1" Grid.Column="1" Minimum="16" Maximum="128" SmallChange="2" LargeChange="8"
+                            IsSnapToTickEnabled="True" TickFrequency="2" VerticalAlignment="Center" ValueChanged="Icon_Changed"
+                            AutomationProperties.Name="Icon size"/>
+                    <TextBlock x:Name="IconValue" Grid.Row="1" Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right"/>
+                </Grid>
+                <TextBlock Style="{StaticResource Hint}" Text="16 to 128 px (64 is a good everyday size). Ctrl+mouse wheel over the shelf sizes the shelf; over an open group it sizes that group. Right-click a group for its own size, layout (icons, named icons or list) and icon."/>
+                <CheckBox x:Name="NamesCheck" Content="Show names under icons by default" Click="Names_Click"/>
+                <TextBlock Style="{StaticResource Hint}" Margin="24,0,0,4" Text="Off keeps the shelf compact: names appear when you hover. Below 36 px names never show."/>
+                <CheckBox x:Name="RecentCheck" Content="Show recently used apps" Click="Recent_Click"/>
+                <Grid Margin="24,2,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="86"/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="64"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Style="{StaticResource Label}" Text="How many"/>
+                    <Slider x:Name="RecentSlider" Grid.Column="1" Minimum="1" Maximum="20" IsSnapToTickEnabled="True" TickFrequency="1"
+                            VerticalAlignment="Center" ValueChanged="RecentCount_Changed" AutomationProperties.Name="Number of recent apps"/>
+                    <TextBlock x:Name="RecentValue" Grid.Column="2" VerticalAlignment="Center" TextAlignment="Right"/>
+                </Grid>
+
+                <TextBlock Style="{StaticResource Heading}" Text="Icon packs"/>
+                <TextBlock Style="{StaticResource Hint}"
+                           Text="Folders of .ico and .png icons, and Stardock IconPackager (.ip) or .zip packages. Right-click any app and choose Change icon… to pick from them, a file, or Windows' own icons."/>
+                <CheckBox x:Name="MatchPacksCheck" Content="Use a pack's icon automatically when it's named after the app" Click="MatchPacks_Click"/>
+                <ListBox x:Name="PacksList" Height="96" Margin="0,6,0,0" SelectionChanged="Packs_SelectionChanged"
+                         AutomationProperties.Name="Icon packs, highest priority first"/>
+                <WrapPanel Margin="0,8,0,0">
+                    <Button Content="Add folder…" Margin="0,0,8,8" Padding="12,4" Click="PackAdd_Click"/>
+                    <Button Content="Import package…" Margin="0,0,8,8" Padding="12,4" Click="PackImport_Click"
+                            ToolTip="Unpacks an IconPackager .ip or a .zip of icons into LaunchToaster's icon-packs folder"/>
+                    <Button x:Name="PackUpButton" Content="Move up" Margin="0,0,8,8" Padding="12,4" Click="PackUp_Click"/>
+                    <Button x:Name="PackRemoveButton" Content="Remove" Margin="0,0,8,8" Padding="12,4" Click="PackRemove_Click"
+                            ToolTip="Stops using the pack. Its files aren't deleted."/>
+                </WrapPanel>
+
+                <TextBlock Style="{StaticResource Heading}" Text="Library"/>
+                <TextBlock Style="{StaticResource Hint}" Text="Groups are folders in this folder; apps are the shortcuts inside them."/>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Open" Margin="8,0,0,0" Click="LibraryOpen_Click"/>
+                    <Button DockPanel.Dock="Right" Content="Change…" Margin="8,0,0,0" Click="LibraryChange_Click"/>
+                    <TextBox x:Name="LibraryBox" IsReadOnly="True"/>
+                </DockPanel>
+                <WrapPanel Margin="0,10,0,0">
+                    <Button Content="Import apps…" Margin="0,0,8,8" Padding="12,4" Click="Import_Click"/>
+                    <Button x:Name="MissingButton" Margin="0,0,8,8" Padding="12,4" Click="Missing_Click"/>
+                </WrapPanel>
+
+                <TextBlock Style="{StaticResource Heading}" Text="Startup"/>
+                <CheckBox x:Name="StartupCheck" Content="Start LaunchToaster when I sign in to Windows" Click="Startup_Click"/>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

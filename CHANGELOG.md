@@ -1,0 +1,155 @@
+# Changelog
+
+## 0.7.0
+
+First public release.
+
+- **MIT License**, with [third-party notices](THIRD-PARTY-NOTICES.md) for the bundled .NET runtime, plus trademark notes.
+- **Setup:** `LaunchToaster-0.7.0-setup.exe` installs per user, without an admin prompt.
+  - It asks a running copy to exit before upgrading, and offers start-at-sign-in (ticked by default).
+  - Uninstalling keeps your library and asks before removing settings.
+- **Documentation:**
+  - A rewritten [README](README.md).
+  - A [user guide](docs/USER-GUIDE.md) and a [configuration reference](docs/CONFIGURATION.md) covering every setting, `settings.json` key, file and command-line option. Both are included with the app.
+  - New screenshots, rebuilt with `tools\screenshots.ps1`.
+- **Build:** `tools\build-installer.ps1` builds the zip, the setup and the checksums in one step, locally or in the release workflow.
+
+## 0.6.9
+
+- **Icons up to 128 px.** The shelf, group and sub-folder icon sizes now go from 16 to 128 px (64 px is still a good everyday size).
+  - Settings > Appearance: both sliders go to 128.
+  - Right-click a group > Icon size: offers 80, 96, 112 and 128 below the usual sizes.
+  - Ctrl+wheel: goes up to 128.
+- **Sharp at large sizes.** Above 64 px (allowing for display scaling), icons load at twice the resolution. Smaller sizes keep the lighter bitmaps.
+- **When it doesn't fit:** at large sizes the column can be taller than the screen. It scrolls with the mouse wheel, and flyouts scroll inside their own box.
+
+## 0.6.8
+
+- **Sub-folders in groups.** A group can hold folders as well as apps, for things like web links, scratch documents and screenshots. There are two kinds, and both look and open the same way:
+  - **A real sub-folder:** right-click a group > **New sub-folder…**. Its files live in your library, inside the group's folder.
+  - **A folder link:** right-click a group > **Add a folder link…**, or drop a folder from Explorer onto a group. It shows an existing folder (Screenshots, Downloads…) as it is right now, without moving anything.
+- **Opening one:** click a sub-folder and the group's flyout switches to its contents, with "Group › Folder" at the top. Sub-folders inside it open the same way, one level deeper each time. Back (←), Backspace or Esc goes up one level.
+- **The list:** one item per row with 16 px icons. Ctrl+wheel resizes the icons for all sub-folders. Folders come first, as in Explorer.
+  - **Sorting:** sort by Name, Size, Type or Date (Name by default). Click the current choice again to reverse it. Each folder remembers its own order, and the size, type or date shows at the end of each row.
+  - **Live:** new screenshots or saved documents appear while the folder is open.
+  - **Large folders:** up to 500 items are listed. For more, "Open in Explorer" is a right-click away.
+- **Working with files:** click a file to open it with its usual app. Drag it out to Explorer, a chat or an email as a normal file. Right-click a file for Show in Explorer, Copy path, Add to shelf (pin), Rename, Delete (to the Recycle Bin) and Properties. Right-click a file or an empty spot for New folder and Sort by.
+- **Removing:** removing a folder link removes only the link. Deleting a real sub-folder asks first and says how many items go with it to the Recycle Bin.
+
+## 0.6.7
+
+- **Search, pin and ⋯ appear on hover.** In the column, these buttons stay hidden until the cursor rests on the shelf for the handle's hover time (600 ms by default; Settings > Showing and hiding > Hover time). They hide again half a second after the cursor leaves, unless the ⋯ menu is open. Their space is kept, so the icons don't move when they appear. Typing still opens search, and Tab still reaches them. Turn it off in Settings > Layout > Show buttons only on hover.
+
+## 0.6.6
+
+- **Missing apps are found for every kind of shortcut.** A shortcut to an app in Windows' Apps folder (Store apps, and apps dragged out of Start) is now dimmed when the app has been uninstalled. "Remove missing shortcuts" now includes them. Before, only shortcuts that point to a program file were checked.
+
+## 0.6.5
+
+- **Groups open on hover.** Rest the cursor on a group icon and its flyout opens on its own. It stays open while you move around the group and its apps, and closes half a second after the cursor leaves both. Moving to another group icon and resting there switches to that group.
+  - **Clicking still works as before.** A clicked group stays open until you click it again, press Esc or click elsewhere. Clicking a hover-opened group, or clicking, dragging or right-clicking anything in it, keeps it open the same way.
+  - Turn it off, or change how long the cursor must rest (600 ms by default), in Settings > Layout > Open groups on hover.
+
+## 0.6.4
+
+- **Flyouts open toward the middle of the screen.** A group in the upper half opens downward, its top level with the group's icon. A group in the lower half opens upward, its bottom level with the icon's bottom. Flyouts also stay clear of the taskbar now, so groups near the bottom no longer get clipped.
+
+## 0.6.3
+
+- **Groups open next to the icon you clicked.** The flyout's top-left corner sits level with the group's icon wherever it is in the column. It only moves up as far as it must to stay on screen. Before, a lower group could still open at the top of the shelf.
+- **Choose any app's icon.** Right-click an app > Change icon… You can pick from your icon packs, every icon inside the app's own program file, the icons that come with Windows, or any .ico, .png, .exe, .dll or .icl file. Nothing about the app or its shortcut changes. "Automatic" or "Use its own icon" undoes it.
+- **Icon packs.** Settings > Icon packs takes folders of .ico and .png icons and lists them in priority order.
+  - **Automatic matching:** an icon named after an app ("Firefox.ico", "visual-studio-code.png") is used for it, matched on the app's name or its program's name. Spaces, capitals and punctuation don't matter. A hand-picked icon still wins. Turn matching off to only pick by hand.
+  - **Stardock IconPackager:** "Import package…" unpacks an IconPackager **.ip** package or any **.zip** of icons into its own folder.
+  - **Limit:** newer **.iconpackage** themes use Stardock's own format. Export one as a .ip from IconPackager first (right-click the package > Zip package).
+- Fixed a crash when Windows closes LaunchToaster (for example at sign-out) while the shelf is hidden in summoned mode.
+
+## 0.6.2
+
+- **Group tiles follow the Windows theme.** With Windows theme colours, groups without a colour of their own use shades of your accent, from the mid shade at the top of the shelf to the deep shade at the bottom. They recolour when you change the Windows accent. Under the other themes, tiles keep the distinct multi-colour palette.
+- The icon picker offers your accent's shades first, then the other colours. A colour you pick for a group always wins.
+
+## 0.6.1
+
+- **Windows theme colours (new default).** The shelf, flyouts and search use the Start menu's palette: the dark accent shade behind, white text, the light accent for highlights. Pick it, or Light, Dark or Same as Windows, in Settings > Appearance > Theme.
+- A group's flyout now opens with its top-left corner level with the icon you clicked, instead of centred on it.
+- Search no longer opens when the shelf is shown. It opens when you start typing, click the magnifier, or choose Search from the tray. It closes on its own after 10 quiet seconds, or when you press Enter.
+
+## 0.6.0
+
+- **Renamed to LaunchToaster** (formerly EdgeShelf). On first start, settings, launch history and logs are copied from `%APPDATA%\EdgeShelf` to `%APPDATA%\LaunchToaster`. The old folder is kept as a backup. A library still at `Documents\EdgeShelf Library` is renamed to `Documents\LaunchToaster Library`.
+- **Self-installer.** `LaunchToaster.exe --install <folder>` copies the app, adds a Start menu entry, and registers it under Settings > Apps with an Uninstall button. Use `--uninstall` to remove it; your library and settings are kept. `tools\install.ps1` builds the app and installs it in `D:\Apps\LaunchToaster`.
+- **Tray launcher.** Right-click the tray icon for your pinned apps and every group, each a submenu of its apps with their icons. The options are under "Options".
+- **Icon sizes from 16 to 64 px, set separately:**
+  - **Shelf icons**: the pinned apps and group icons in the column.
+  - **Icons in groups**: the default inside every group.
+  - **Each group's own size**: right-click the group > Icon size in this group.
+  - Ctrl+wheel resizes whatever is under the cursor.
+- **Per-group layout.** Right-click a group > Show apps as > Icons, Icons with names, or List (one app per row with its name).
+- **Adding apps to the shelf:**
+  - Right-click any app > **Add to shelf (pin)**. The app also stays in its group.
+  - Drop an app or any file onto the column.
+  - Use ⋯ or the tray menu > **Add app to shelf…** to pick a program.
+  - **Remove from shelf** unpins it.
+
+## 0.5.0
+
+- **Column layout (new default).** The shelf is one icon wide: pinned apps, then group icons, centred on the edge at the handle's height. Search sits on top, and the mode and menu buttons at the bottom.
+  - Clicking a group opens its apps in a flyout beside the column. Click an app to launch it. Click the group again, press Esc or click elsewhere to close the flyout.
+  - Search (click the magnifier or just start typing) opens in the same flyout.
+  - The flyout is up to five icons wide and scrolls if a group is very large.
+- The previous grid is still available: Settings > Layout > **Panel**.
+
+## 0.4.0
+
+- **Groups are icons.** Each group is one coloured tile with a symbol from the Windows icon font, chosen from the group's name (Development {}, Games, Graphics, Internet, System and so on). Groups never share a colour, and the name shows on hover.
+  - Right-click a group > **Change icon…** to pick a symbol and colour, or to show a preview of the group's apps instead.
+- **No headings or wasted space.**
+  - The "Pinned" and "Groups" headings are gone. Pinned apps sit at the top, separated by a thin line, and disappear when there are none.
+  - Recent is now a group (clock icon).
+  - Tiles are packed tighter: a 160 px shelf fits three columns of 44 px icons.
+- **Names under icons are off by default** and appear on hover. Turn them on in Settings > Appearance.
+- **No panel behind the icons by default**, so the icons float on your desktop. Settings > Appearance > Background offers See-through and Solid.
+- **Search collapses to a magnifier button.** It opens when you click it or just start typing.
+
+## 0.3.0
+
+- **Groups are folders.** The home view shows Pinned and Recent, then one folder tile per group with a mini preview of its first nine icons. Click a folder (or press Enter on it) to open it full-size. Back, Esc, Backspace or Alt+Left returns. A large library no longer fills the whole shelf.
+- **Folder drag and drop.**
+  - Drop an app or a file on a folder tile to file it there.
+  - Drag folder tiles to reorder them.
+  - While dragging an app inside an open folder, hover the back bar to return to the groups and drop it in another one.
+- **Search covers every group**, showing one ranked list of results.
+- **Double-tap Ctrl** shows or hides the shelf. The key-combination shortcut is now optional and off by default.
+- **Edge handle.** Summoned mode now uses a small handle on the screen edge instead of the whole edge:
+  - Rest the cursor on it to peek at the shelf (it hides when the cursor leaves).
+  - Click it to open the shelf.
+  - Drag it to move it along the edge.
+  - It hides over fullscreen apps.
+- **Faster with big libraries.** Icons load as folders open instead of all at once.
+- Fixed menus showing boxes instead of text when opened from the ⋯ button.
+
+## 0.2.0
+
+- **Settings window.** Every option is now in one place: placement, monitor, width, the hotkey (press the combination you want to set it), edge-hover delay, theme, icon size, Recent, library folder and starting with Windows.
+- **Import wizard.** Scan your desktop, Start menu and Store apps, review and re-section what was found, then import or undo. It opens automatically on first run when the library is empty.
+- **Reordering.**
+  - Drag apps to reorder them within a section, with a marker showing where they'll land.
+  - Drag section headers to reorder sections.
+  - "Sort A to Z" returns a section to alphabetical order.
+- **Keyboard and accessibility.**
+  - Arrow keys move between apps, Enter launches, Shift+F10 opens an app's menu, and Down from the search box jumps into the results.
+  - Apps and section headers are real buttons, so screen readers can name them.
+- **Recent section** (optional) and search ranking based on how often you launch an app.
+- **Search.** Initials match ("vs" → Visual Studio), and the match Enter will launch is highlighted.
+- **Missing apps.** Shortcuts whose app was uninstalled are dimmed, and you can remove them all at once.
+- **Windows integration.**
+  - Follows the Windows accent colour, and you can choose light or dark instead of following Windows.
+  - Re-docks after Explorer restarts.
+  - Exits cleanly when you sign out or when an installer closes it.
+- **Right-click menu.** Pin, Properties, and "Move to > New section…" for apps.
+- **Installer and portable zip** that include the .NET runtime.
+
+## 0.1.0
+
+- First version: a docked or summoned vertical shelf, sections from folders, adjustable icon size, search, drag and drop, and the `launchtoaster-organize` command-line importer.

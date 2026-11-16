@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <SelfContained>false</SelfContained>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>LaunchToaster</AssemblyName>
+    <RootNamespace>LaunchToaster</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\shelf.ico</ApplicationIcon>
+    <!-- WPF Fluent theme (ThemeMode) is still flagged experimental. -->
+    <!-- WFO0003: DPI awareness lives in app.manifest on purpose; WPF owns the process, WinForms only supplies the tray icon. -->
+    <NoWarn>$(NoWarn);WPF0001;WFO0003</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\shelf.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LaunchToaster.Core\LaunchToaster.Core.csproj" />
+    <!-- Ships the organizer next to LaunchToaster.exe so "Organize apps…" can launch it. -->
+    <ProjectReference Include="..\LaunchToaster.Organize\LaunchToaster.Organize.csproj" />
+  </ItemGroup>
+
+</Project>

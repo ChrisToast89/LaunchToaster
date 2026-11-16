@@ -1,0 +1,29 @@
+<Window x:Class="LaunchToaster.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="LaunchToaster"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Background="Transparent"
+        Width="280" Height="700">
+    <!-- An explicit style keeps the Fluent theme's window chrome (backdrop, caption) off this borderless panel.
+         The window itself is see-through: the panel decides what (if anything) is drawn behind the icons. -->
+    <Window.Style>
+        <Style TargetType="Window"/>
+    </Window.Style>
+    <Grid>
+        <ContentControl x:Name="PanelHost" Focusable="False"/>
+        <Border x:Name="EdgeLine" Width="1" Background="{DynamicResource PanelEdgeLine}" HorizontalAlignment="Right"/>
+        <Thumb x:Name="Grip" Width="6" HorizontalAlignment="Right" Cursor="SizeWE" ToolTip="Drag to resize"
+               DragStarted="Grip_DragStarted" DragDelta="Grip_DragDelta" DragCompleted="Grip_DragCompleted">
+            <Thumb.Template>
+                <ControlTemplate TargetType="Thumb">
+                    <!-- 1/255 opaque: invisible but still grabbable on a see-through window. -->
+                    <Border Background="#01000000"/>
+                </ControlTemplate>
+            </Thumb.Template>
+        </Thumb>
+    </Grid>
+</Window>

@@ -1,0 +1,91 @@
+<Window x:Class="LaunchToaster.ImportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Import apps"
+        Width="760" Height="680" MinWidth="560" MinHeight="420"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13">
+    <Window.Resources>
+        <Style x:Key="CellText" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="Margin" Value="4,0"/>
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="20">
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock x:Name="TitleText" Text="Import apps" FontSize="20" FontWeight="SemiBold"/>
+            <TextBlock x:Name="IntroText" TextWrapping="Wrap" Margin="0,6,0,12" Opacity="0.8"
+                       Text="LaunchToaster can gather your apps into sections for you. Pick where to look, review what it found, and change any section before importing."/>
+            <WrapPanel>
+                <CheckBox x:Name="DesktopCheck" IsChecked="True" Margin="0,0,20,6"
+                          Content="Desktop shortcuts (moved off the desktop)"/>
+                <CheckBox x:Name="StartMenuCheck" IsChecked="True" Margin="0,0,20,6"
+                          Content="Start menu (copied; Start menu unchanged)"/>
+                <CheckBox x:Name="AppsCheck" IsChecked="True" Margin="0,0,20,6"
+                          Content="Store and system apps"/>
+            </WrapPanel>
+            <DockPanel Margin="0,6,0,10">
+                <Button x:Name="ScanButton" DockPanel.Dock="Left" Content="Scan" MinWidth="90" Click="Scan_Click"/>
+                <TextBlock x:Name="StatusText" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap"/>
+            </DockPanel>
+        </StackPanel>
+
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+            <Button x:Name="UndoButton" DockPanel.Dock="Left" Content="Undo last import…" Click="Undo_Click"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancel" MinWidth="90" IsCancel="True" Margin="0,0,8,0" Click="Cancel_Click"/>
+                <Button x:Name="ImportButton" Content="Import" MinWidth="90" IsDefault="True" IsEnabled="False" Click="Import_Click"/>
+            </StackPanel>
+        </DockPanel>
+
+        <Grid x:Name="ReviewArea" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition/>
+            </Grid.RowDefinitions>
+            <DockPanel Margin="0,0,0,8">
+                <Button DockPanel.Dock="Right" Content="None" Margin="8,0,0,0" Click="SelectNone_Click"/>
+                <Button DockPanel.Dock="Right" Content="All" Margin="8,0,0,0" Click="SelectAll_Click"/>
+                <Grid>
+                    <TextBox x:Name="FilterBox" TextChanged="Filter_Changed" AutomationProperties.Name="Filter by app or section"/>
+                    <TextBlock Text="Filter by app or section" IsHitTestVisible="False" VerticalAlignment="Center" Margin="12,0" Opacity="0.6">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Text.Length, ElementName=FilterBox}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </DockPanel>
+            <DataGrid x:Name="Grid" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                      HeadersVisibility="Column" GridLinesVisibility="None" SelectionMode="Extended" RowHeight="30">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="" Width="40" SortMemberPath="Include">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding Include, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center"
+                                          AutomationProperties.Name="{Binding Name}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="App" Binding="{Binding Name}" IsReadOnly="True" Width="2*" ElementStyle="{StaticResource CellText}"/>
+                    <DataGridTextColumn Header="From" Binding="{Binding From}" IsReadOnly="True" Width="*" ElementStyle="{StaticResource CellText}"/>
+                    <DataGridTemplateColumn Header="Section" Width="1.4*" SortMemberPath="Category">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <ComboBox IsEditable="True" Text="{Binding Category, UpdateSourceTrigger=LostFocus}"
+                                          ItemsSource="{Binding Choices}" AutomationProperties.Name="Section"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+    </DockPanel>
+</Window>

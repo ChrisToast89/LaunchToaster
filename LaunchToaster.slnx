@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LaunchToaster.Core/LaunchToaster.Core.csproj" />
+    <Project Path="src/LaunchToaster.Organize/LaunchToaster.Organize.csproj" />
+    <Project Path="src/LaunchToaster/LaunchToaster.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LaunchToaster.Tests/LaunchToaster.Tests.csproj" />
+  </Folder>
+</Solution>

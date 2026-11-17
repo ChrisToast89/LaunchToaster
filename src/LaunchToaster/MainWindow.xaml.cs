@@ -60,7 +60,20 @@ public partial class MainWindow : Window
         Panel.ToggleModeRequested += () => SetMode(S.Mode == DockMode.Docked ? DockMode.Summoned : DockMode.Docked);
         Panel.MenuRequested += FillMenu;
         Panel.ImportRequested += () => ShowImport(null);
-        Panel.DialogOpen += open => _dialogDepth = Math.Max(0, _dialogDepth + (open ? 1 : -1));
+        Panel.DialogOpen += open =>
+        {
+            _dialogDepth = Math.Max(0, _dialogDepth + (open ? 1 : -1));
+            Diagnostics.Log(open ? $"Dialog opened (depth {_dialogDepth})." : $"Dialog closed (depth {_dialogDepth}).");
+        };
+
+        // After sleep, unlock or a remote session, transparent windows can stop repainting until
+        // something moves them; re-place the shelf so it redraws and stays clickable.
+        SystemEvents.PowerModeChanged += (_, e) => { if (e.Mode == PowerModes.Resume) Dispatcher.BeginInvoke(DispatcherPriority.Background, Refresh); };
+        SystemEvents.SessionSwitch += (_, e) =>
+        {
+            if (e.Reason is SessionSwitchReason.SessionUnlock or SessionSwitchReason.ConsoleConnect or SessionSwitchReason.RemoteConnect)
+                Dispatcher.BeginInvoke(DispatcherPriority.Background, Refresh);
+        };
 
         Deactivated += (_, _) =>
         {
@@ -183,6 +196,19 @@ public partial class MainWindow : Window
             HidePanel();
             if (S.ShowHandle) _handleTimer.Start(); else _handleTimer.Stop();
         }
+    }
+
+    /// <summary>After waking or unlocking: close any flyout, re-place the shelf and repaint it.</summary>
+    void Refresh()
+    {
+        if (_exiting) return;
+        Diagnostics.Log("Refreshing the shelf after wake/unlock.");
+        Panel.CloseFlyout();
+        _monitor = null;
+        Place();
+        InvalidateVisual();
+        Panel.InvalidateVisual();
+        UpdateLayout();
     }
 
     /// <summary>Re-applies position after a monitor, DPI or width change.</summary>
@@ -416,6 +442,7 @@ public partial class MainWindow : Window
         int missing = Panel.MissingCount;
         if (missing > 0) menu.Items.Add(Item($"Remove {missing} missing shortcut{(missing == 1 ? "" : "s")}…", Panel.RemoveMissing));
         menu.Items.Add(Item("Open library folder", () => ShelfPanel.OpenInExplorer(S.LibraryPath)));
+        if (Panel.DesktopIconsItem() is { } icons) menu.Items.Add(icons);
         menu.Items.Add(new Separator());
         menu.Items.Add(Item("Settings…", ShowSettings));
         menu.Items.Add(Item("Exit", ExitApp));
@@ -447,10 +474,26 @@ public partial class MainWindow : Window
 
     public void ExitApp()
     {
+        var timer = System.Diagnostics.Stopwatch.StartNew();
         _exiting = true;
         Save();
+        long saved = timer.ElapsedMilliseconds;
         Cleanup();
+        Diagnostics.Log($"Exit requested: saving took {saved} ms, giving back the screen strip and hotkeys {timer.ElapsedMilliseconds - saved} ms.");
         _settingsWindow?.Close();
         Application.Current.Shutdown();
+    }
+
+    /// <summary>Starts a fresh copy (it waits for this one to finish exiting), then exits.</summary>
+    public void RestartApp()
+    {
+        Diagnostics.Log("Restart requested.");
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, $"--after {Environment.ProcessId}")
+            { UseShellExecute = false });
+        }
+        catch (Exception ex) { Diagnostics.Log($"Restart failed to start a new copy: {ex.Message}"); return; }
+        ExitApp();
     }
 }

@@ -12,17 +12,39 @@ public sealed class ShelfSection
     /// <summary>True for the virtual section that shows files sitting directly in the library root.</summary>
     public bool IsRoot { get; init; }
 
+    /// <summary>The Desktop group: what's on your desktop (yours and the shared one), shown live.</summary>
+    public bool IsDesktop { get; init; }
+
+    /// <summary>
+    /// Other folders whose files this section also shows (the shared Public desktop, and the
+    /// library's own loose files, for the Desktop group). <see cref="Path"/> is where new things go.
+    /// </summary>
+    public List<string> ExtraFolders { get; init; } = new();
+
     public List<ShelfItem> Items { get; } = new();
 }
 
 /// <summary>
 /// The library is a plain folder tree: each top-level subfolder is a section, each shortcut
-/// inside it is an app. Files placed directly in the root show up in an "Unsorted" section.
+/// inside it is an app. With the Desktop group on, it shows your desktop's files and folders, plus
+/// any files placed directly in the library root; otherwise those loose files form "Unsorted".
 /// </summary>
 public static class Library
 {
     public const string PinnedName = "Pinned";
     public const string UnsortedName = "Unsorted";
+    public const string DesktopName = "Desktop";
+
+    /// <summary>Your desktop folder, then the shared Public one (when they exist).</summary>
+    public static IReadOnlyList<string> DesktopFolders() =>
+        new[]
+        {
+            Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory),
+        }
+        .Where(d => !string.IsNullOrEmpty(d) && Directory.Exists(d))
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .ToList();
 
     static readonly HashSet<string> ItemExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -41,7 +63,8 @@ public static class Library
 
     public static List<ShelfSection> Load(ShelfSettings settings)
     {
-        var sections = Load(settings.LibraryPath, settings.SectionOrder);
+        var desktop = settings.ShowDesktopGroup ? settings.DesktopFoldersOverride ?? DesktopFolders() : null;
+        var sections = Load(settings.LibraryPath, settings.SectionOrder, desktop);
         foreach (var s in sections)
         {
             var ordered = ApplyOrder(s.Items, settings.GetItemOrder(s.IsRoot ? UnsortedName : s.Name));
@@ -88,7 +111,8 @@ public static class Library
         return !File.Exists(target) && !Directory.Exists(target);
     }
 
-    public static List<ShelfSection> Load(string root, IReadOnlyList<string> order)
+    /// <param name="desktop">The desktop folders to show as the Desktop group (yours first), or null for no Desktop group.</param>
+    public static List<ShelfSection> Load(string root, IReadOnlyList<string> order, IReadOnlyList<string>? desktop = null)
     {
         EnsureExists(root);
         var sections = new List<ShelfSection>();
@@ -104,7 +128,22 @@ public static class Library
         }
 
         var loose = ReadItems(root).ToList();
-        if (loose.Count > 0)
+        if (desktop is { Count: > 0 })
+        {
+            // A library group that happens to be called "Desktop" keeps its name; this one steps aside.
+            var name = sections.Any(s => s.Name.Equals(DesktopName, StringComparison.OrdinalIgnoreCase)) ? "Windows desktop" : DesktopName;
+            var group = new ShelfSection
+            {
+                Name = name,
+                Path = desktop[0],
+                IsDesktop = true,
+                ExtraFolders = desktop.Skip(1).Append(root).ToList(),
+            };
+            var items = desktop.SelectMany(ReadDesktop).Concat(loose);
+            group.Items.AddRange(items.OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase));
+            sections.Add(group);
+        }
+        else if (loose.Count > 0)
         {
             var unsorted = new ShelfSection { Name = UnsortedName, Path = root, IsRoot = true };
             unsorted.Items.AddRange(loose);
@@ -112,6 +151,23 @@ public static class Library
         }
 
         return Sort(sections, order);
+    }
+
+    /// <summary>
+    /// Everything visible on a desktop: shortcuts (shown without their extension), other files (with
+    /// it), and folders, which open like sub-folders. Hidden and system files such as desktop.ini are left out.
+    /// </summary>
+    public static IEnumerable<ShelfItem> ReadDesktop(string dir)
+    {
+        var options = new EnumerationOptions { IgnoreInaccessible = true, AttributesToSkip = FileAttributes.Hidden | FileAttributes.System };
+        IEnumerable<FileSystemInfo> entries;
+        try { entries = new DirectoryInfo(dir).EnumerateFileSystemInfos("*", options).ToList(); }
+        catch (Exception) { yield break; }
+        foreach (var e in entries)
+        {
+            if (e is DirectoryInfo) yield return new ShelfItem(e.Name, e.FullName);
+            else yield return new ShelfItem(ItemExtensions.Contains(e.Extension) ? System.IO.Path.GetFileNameWithoutExtension(e.Name) : e.Name, e.FullName);
+        }
     }
 
     /// <param name="folders">Also list the folders inside (a group's sub-folders).</param>
@@ -136,16 +192,16 @@ public static class Library
     /// <summary>Shortcut-type files whose icon can come from an icon pack or a hand-picked icon.</summary>
     public static bool IsItemExtension(string path) => ItemExtensions.Contains(System.IO.Path.GetExtension(path));
 
-    /// <summary>Pinned first, then the user's saved order, then alphabetical, Unsorted (root) last.</summary>
+    /// <summary>Pinned first, then the user's saved order, then alphabetical, then Desktop, Unsorted (root) last.</summary>
     public static List<ShelfSection> Sort(IEnumerable<ShelfSection> sections, IReadOnlyList<string> order)
     {
         int Rank(ShelfSection s)
         {
             if (s.IsRoot) return int.MaxValue;
-            if (string.Equals(s.Name, PinnedName, StringComparison.OrdinalIgnoreCase)) return -1;
+            if (!s.IsDesktop && string.Equals(s.Name, PinnedName, StringComparison.OrdinalIgnoreCase)) return -1;
             for (int i = 0; i < order.Count; i++)
                 if (string.Equals(order[i], s.Name, StringComparison.OrdinalIgnoreCase)) return i;
-            return int.MaxValue - 1;
+            return s.IsDesktop ? int.MaxValue - 1 : int.MaxValue - 2;
         }
 
         return sections

@@ -209,6 +209,9 @@
                     <Button DockPanel.Dock="Right" Content="Change…" Margin="8,0,0,0" Click="LibraryChange_Click"/>
                     <TextBox x:Name="LibraryBox" IsReadOnly="True"/>
                 </DockPanel>
+                <CheckBox x:Name="DesktopGroupCheck" Content="Show my desktop as a group" Margin="0,10,0,0" Click="DesktopGroup_Click"/>
+                <TextBlock Style="{StaticResource Hint}" Margin="24,0,0,4"
+                           Text="A Desktop group shows what's on your desktop, and folders there open like sub-folders. Pair it with Hide desktop icons (the ⋯ menu or the tray) for a clear desktop. Shortcuts sitting loose in the library folder appear here too."/>
                 <WrapPanel Margin="0,10,0,0">
                     <Button Content="Import apps…" Margin="0,0,8,8" Padding="12,4" Click="Import_Click"/>
                     <Button x:Name="MissingButton" Margin="0,0,8,8" Padding="12,4" Click="Missing_Click"/>

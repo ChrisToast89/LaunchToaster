@@ -129,10 +129,22 @@ public sealed class SectionVM : Observable
         Name = section.Name;
         Path = section.Path;
         IsRoot = section.IsRoot;
+        IsDesktop = section.IsDesktop;
+        Folders = new[] { section.Path }.Concat(section.ExtraFolders).Select(f => f.TrimEnd('\\')).ToArray();
         IsVirtual = isVirtual;
         foreach (var item in section.Items) Items.Add(new ItemVM(item, this));
         _visibleCount = Items.Count;
     }
+
+    /// <summary>The Desktop group: your desktop's contents, live.</summary>
+    public bool IsDesktop { get; }
+
+    /// <summary>Every folder this section shows files from; the first is where new things go.</summary>
+    public string[] Folders { get; } = Array.Empty<string>();
+
+    /// <summary>True when a file in <paramref name="dir"/> belongs to this section.</summary>
+    public bool Holds(string? dir) =>
+        dir != null && Folders.Any(f => f.Equals(dir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase));
 
     /// <summary>A computed section (e.g. search results) over apps that belong to other sections.</summary>
     public SectionVM(string name, System.Collections.Generic.IEnumerable<ItemVM> items)
@@ -153,7 +165,7 @@ public sealed class SectionVM : Observable
     /// <summary>A computed section (Recent) with no folder behind it.</summary>
     public bool IsVirtual { get; }
 
-    public bool IsPinned => !IsVirtual && !IsRoot && string.Equals(Name, Library.PinnedName, StringComparison.OrdinalIgnoreCase);
+    public bool IsPinned => !IsVirtual && !IsRoot && !IsDesktop && string.Equals(Name, Library.PinnedName, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Key used for this section's saved order, size and collapsed state.</summary>
     public string SettingsKey => IsRoot ? Library.UnsortedName : IsVirtual ? "::" + Name : Name;

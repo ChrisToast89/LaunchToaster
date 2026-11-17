@@ -68,6 +68,7 @@ Imported packages are unpacked to `%APPDATA%\LaunchToaster\Icon packs\<name>`.
 | Setting | What it does |
 |---|---|
 | Library folder | Where your groups and shortcuts live. **Change…** points LaunchToaster at another folder; nothing is moved |
+| Show my desktop as a group | On. A **Desktop** group shows your desktop live (folders open like sub-folders), plus any files loose in the library folder |
 | Import apps… | Opens the import wizard (desktop, Start menu, Store apps) |
 | Remove N missing shortcuts… | Sends shortcuts to uninstalled apps to the Recycle Bin, after listing them |
 
@@ -97,7 +98,10 @@ the Settings window:
 
 | Path | Contents |
 |---|---|
-| `Documents\LaunchToaster Library` | **Your library**, the default location. Each folder is a group, and each shortcut in it is an app. Folders inside a group are its sub-folders. Files directly in the library show in an **Unsorted** group. `Pinned` holds the pinned apps |
+| `Documents\LaunchToaster Library` | **Your library**, the default location. Each folder is a group, and each shortcut in it is an app. Folders inside a group are its sub-folders. `Pinned` holds the pinned apps. Files directly in the library show in the **Desktop** group (or in **Unsorted** when the Desktop group is off) |
+| Your desktop and the Public desktop | Shown live as the **Desktop** group. Nothing is copied |
+| `%APPDATA%\LaunchToaster\diagnostics.log` | Running notes for tracking down problems: resource use every 15 minutes, sleep/wake, lock/unlock, display changes, messages, and UI stalls over 5 seconds. Up to 1 MB, then it starts a new file |
+| `%APPDATA%\LaunchToaster\error.log` | Details of errors LaunchToaster recovered from |
 | `%APPDATA%\LaunchToaster\settings.json` | All settings (see below) |
 | `%APPDATA%\LaunchToaster\usage.json` | Launch history for Recent and search ranking. Clear it from the Recent group's right-click menu |
 | `%APPDATA%\LaunchToaster\categories.json` | The import wizard's rules for suggesting groups. Created on first import and safe to edit |
@@ -141,6 +145,7 @@ pixel).
 | `Background` | `None` \| `Translucent` \| `Solid` | `None` | `Translucent` is "See-through" |
 | `ShowNames` | bool | false | |
 | `ShowRecent` | bool | true | |
+| `ShowDesktopGroup` | bool | true | The Desktop group |
 | `RecentCount` | number | 8 | 1–40 |
 | `SectionOrder` | [group] | [] | Group order; unlisted groups follow alphabetically |
 | `ItemOrder` | {group: [file names]} | {} | App order within groups |
@@ -169,6 +174,7 @@ pixel).
 | Option | Does |
 |---|---|
 | `--library <folder>` | Render this library instead of yours |
+| `--desktop <folder>\|none\|real` | What the Desktop group shows. Renders leave your real desktop out unless you say `real` |
 | `--theme windows\|light\|dark` | Theme |
 | `--backdrop #RRGGBB` | Color standing in for the wallpaper |
 | `--width N --height N --scale N` | Image size in DIPs, and pixel scale (default 280 × 900 at 1.5) |

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.8.0
+
+- **A Desktop group replaces Unsorted.** It shows everything on your desktop, live, including the shared Public desktop: shortcuts, documents, images and folders. Desktop folders open in the flyout like sub-folders ("Desktop › Projects").
+  - Drop things on it to put shortcuts on the desktop. Move items from it into other groups to tidy the desktop.
+  - "Delete from desktop" sends a file to the Recycle Bin.
+  - Shortcuts loose in the library folder, which used to be "Unsorted", now show here too.
+  - Turn it off in Settings > Library, or right-click it > Hide the Desktop group.
+- **Hide or show desktop icons** from the ⋯ menu, the tray icon's Options, or the Desktop group's right-click menu. It's Windows' own setting, so it sticks and the desktop's View menu can undo it. If Windows won't make the change, LaunchToaster says so instead of failing silently.
+- **Reliability:**
+  - **Diagnostics log:** `diagnostics.log` notes resource use every 15 minutes, sleep/wake, lock/unlock, display changes and messages shown. It also notes any time the shelf's UI stops responding for more than 5 seconds, so a hang leaves a trail.
+  - **Restart from the tray:** tray > Restart LaunchToaster restarts the app in one step.
+  - **After sleep or unlock:** the shelf re-places and repaints itself, since transparent windows can stop updating.
+  - **Fewer reloads:** saving a document inside a sub-folder no longer reloads the whole shelf (and reopens its flyout) every time.
+  - **Tray menu leak fixed:** reopening the tray menu no longer leaves old menu items and their windows behind.
+
 ## 0.7.2
 
 - **American English throughout.** The app, docs and changelog now use US spellings: "Windows theme colors", "centered", and "color" in the group icon picker and its screen-reader labels.

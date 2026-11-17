@@ -128,6 +128,59 @@ static class Native
         SetWindowLongPtr(hwnd, GWL_EXSTYLE, new IntPtr(ex));
     }
 
+    // ---------- desktop icons ----------
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string? cls, string? title);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string? cls, string? title);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hWnd);
+    [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+    delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr data);
+    [DllImport("user32.dll")] static extern bool EnumWindows(EnumWindowsProc proc, IntPtr data);
+
+    /// <summary>
+    /// The window that shows the desktop icons (SHELLDLL_DefView). It sits under Progman, or under
+    /// a WorkerW once a wallpaper slideshow or animated wallpaper has started.
+    /// </summary>
+    static IntPtr DesktopView()
+    {
+        var view = FindWindowEx(FindWindow("Progman", null), IntPtr.Zero, "SHELLDLL_DefView", null);
+        if (view != IntPtr.Zero) return view;
+        EnumWindows((w, _) =>
+        {
+            var cls = new System.Text.StringBuilder(32);
+            GetClassName(w, cls, cls.Capacity);
+            if (cls.ToString() == "WorkerW")
+                view = FindWindowEx(w, IntPtr.Zero, "SHELLDLL_DefView", null);
+            return view == IntPtr.Zero;
+        }, IntPtr.Zero);
+        return view;
+    }
+
+    /// <summary>Whether Windows is showing desktop icons; null when the desktop can't be found (Explorer not running).</summary>
+    public static bool? DesktopIconsVisible()
+    {
+        var view = DesktopView();
+        if (view == IntPtr.Zero) return null;
+        var list = FindWindowEx(view, IntPtr.Zero, "SysListView32", null);
+        return list != IntPtr.Zero && IsWindowVisible(list);
+    }
+
+    /// <summary>
+    /// Flips Windows' own "Show desktop icons" setting, exactly as the desktop's right-click menu
+    /// (View > Show desktop icons) does, so it sticks and can be undone from either place.
+    /// </summary>
+    public static bool ToggleDesktopIcons()
+    {
+        const int WM_COMMAND = 0x0111, ToggleDesktopIconsCommand = 0x7402;
+        var view = DesktopView();
+        if (view == IntPtr.Zero) return false;
+        SendMessage(view, WM_COMMAND, new IntPtr(ToggleDesktopIconsCommand), IntPtr.Zero);
+        return true;
+    }
+
+    /// <summary>GDI or USER objects a process holds (flags 0 = GDI, 1 = USER); for diagnostics.</summary>
+    [DllImport("user32.dll")] public static extern uint GetGuiResources(IntPtr process, uint flags);
+
     /// <summary>True when the foreground window covers its whole monitor (a game or video).</summary>
     public static bool ForegroundIsFullscreen()
     {

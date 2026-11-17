@@ -75,6 +75,7 @@ public partial class SettingsWindow : Window
         RecentSlider.Value = S.RecentCount;
         RecentValue.Text = S.RecentCount.ToString();
         LibraryBox.Text = S.LibraryPath;
+        DesktopGroupCheck.IsChecked = S.ShowDesktopGroup;
         MatchPacksCheck.IsChecked = S.MatchIconPacks;
         LoadPacks();
         StartupCheck.IsChecked = MainWindow.StartsWithWindows();
@@ -277,6 +278,13 @@ public partial class SettingsWindow : Window
         if (IconValue != null) IconValue.Text = $"{e.NewValue:0} px";
         if (_loading) return;
         _host.Panel.SetGlobalSize(e.NewValue);
+    }
+
+    void DesktopGroup_Click(object sender, RoutedEventArgs e)
+    {
+        S.ShowDesktopGroup = DesktopGroupCheck.IsChecked == true;
+        Save();
+        _host.ApplyLibrary();   // re-watches the desktop and reloads
     }
 
     void Recent_Click(object sender, RoutedEventArgs e)

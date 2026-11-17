@@ -1293,8 +1293,8 @@ public partial class ShelfPanel : UserControl
             if (e.Data.GetData(ItemFormat) is string path)
             {
                 var fromDir = Path.GetDirectoryName(path)!;
-                if (folder.Path.TrimEnd('\\').Equals(fromDir, StringComparison.OrdinalIgnoreCase)) return;
-                var fromSection = _sections.FirstOrDefault(s => !s.IsVirtual && s.Path.TrimEnd('\\').Equals(fromDir, StringComparison.OrdinalIgnoreCase));
+                if (folder.Holds(fromDir)) return;
+                var fromSection = _sections.FirstOrDefault(s => !s.IsVirtual && s.Holds(fromDir));
                 var dest = Library.MoveToSection(path, folder.Path);
                 _usage.Rename(path, dest);
                 if (fromSection != null)
@@ -1377,7 +1377,9 @@ public partial class ShelfPanel : UserControl
             });
             _watcher.Created += (_, e) => Changed(e.FullPath);
             _watcher.Deleted += (_, e) => Changed(e.FullPath);
-            _watcher.Changed += (_, e) => Changed(e.FullPath);
+            // A folder's own "changed" event only means something inside it was written (a document
+            // saved in a sub-folder); that doesn't change the shelf, and reloading for it churns.
+            _watcher.Changed += (_, e) => { if (!Directory.Exists(e.FullPath)) Changed(e.FullPath); };
             _watcher.Renamed += (_, e) => Changed(e.FullPath);
             _watcher.EnableRaisingEvents = true;
         }
@@ -1385,13 +1387,47 @@ public partial class ShelfPanel : UserControl
         {
             // Library on a drive without change notifications: Reload still works.
         }
+        WatchDesktop();
     }
 
     public void RestartWatching()
     {
         _watcher?.Dispose();
         _watcher = null;
+        foreach (var w in _desktopWatchers) w.Dispose();
+        _desktopWatchers.Clear();
         if (!_offscreen) StartWatching();
+    }
+
+    readonly List<FileSystemWatcher> _desktopWatchers = new();
+
+    /// <summary>The Desktop group follows the desktop: anything added, removed or renamed there shows up.</summary>
+    void WatchDesktop()
+    {
+        if (!_settings.ShowDesktopGroup) return;
+        foreach (var dir in Library.DesktopFolders())
+        {
+            try
+            {
+                var w = new FileSystemWatcher(dir)
+                {
+                    IncludeSubdirectories = false,
+                    NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName,
+                };
+                void Changed(string path) => Dispatcher.BeginInvoke(() =>
+                {
+                    IconLoader.Forget(path);
+                    _reloadTimer.Stop();
+                    _reloadTimer.Start();
+                });
+                w.Created += (_, e) => Changed(e.FullPath);
+                w.Deleted += (_, e) => Changed(e.FullPath);
+                w.Renamed += (_, e) => Changed(e.FullPath);
+                w.EnableRaisingEvents = true;
+                _desktopWatchers.Add(w);
+            }
+            catch (Exception) { /* no change notifications for this folder; reloads still pick it up */ }
+        }
     }
 
     void QueueSave() { _saveTimer.Stop(); _saveTimer.Start(); }
@@ -1992,7 +2028,7 @@ public partial class ShelfPanel : UserControl
             if (e.Data.GetData(ItemFormat) is string path)
             {
                 var fromDir = Path.GetDirectoryName(path)!;
-                var fromSection = _sections.FirstOrDefault(s => !s.IsVirtual && s.Path.TrimEnd('\\').Equals(fromDir, StringComparison.OrdinalIgnoreCase));
+                var fromSection = _sections.FirstOrDefault(s => !s.IsVirtual && s.Holds(fromDir));
                 var name = Path.GetFileName(path);
                 if (fromSection == section)
                 {
@@ -2156,14 +2192,42 @@ public partial class ShelfPanel : UserControl
                 menu.Items.Add(Item("New sub-folder…", () => NewSubFolder(s)));
                 menu.Items.Add(Item("Add a folder link…", () => AddFolderLink(s)));
             }
-            menu.Items.Add(new Separator());
-            menu.Items.Add(Item("New section…", NewSection));
-            menu.Items.Add(Item("Rename…", () => RenameSection(s), enabled: !s.IsRoot));
-            menu.Items.Add(Item("Delete section", () => DeleteSection(s), enabled: !s.IsRoot && s.Items.Count == 0 && !s.IsPinned));
-            menu.Items.Add(new Separator());
-            menu.Items.Add(Item("Open folder", () => OpenInExplorer(s.Path)));
+            if (s.IsDesktop)
+            {
+                // The desktop itself can't be renamed or deleted from here; it can be hidden.
+                menu.Items.Add(new Separator());
+                if (DesktopIconsItem() is { } icons) menu.Items.Add(icons);
+                menu.Items.Add(Item("Hide the Desktop group", () => { _settings.ShowDesktopGroup = false; SaveSettings(); RestartWatching(); Reload(); }));
+                menu.Items.Add(new Separator());
+                menu.Items.Add(Item("Open desktop folder", () => OpenInExplorer(s.Path)));
+            }
+            else
+            {
+                menu.Items.Add(new Separator());
+                menu.Items.Add(Item("New section…", NewSection));
+                menu.Items.Add(Item("Rename…", () => RenameSection(s), enabled: !s.IsRoot));
+                menu.Items.Add(Item("Delete section", () => DeleteSection(s), enabled: !s.IsRoot && s.Items.Count == 0 && !s.IsPinned));
+                menu.Items.Add(new Separator());
+                menu.Items.Add(Item("Open folder", () => OpenInExplorer(s.Path)));
+            }
         }
         Open(menu, sender, e);
+    }
+
+    /// <summary>"Hide desktop icons" / "Show desktop icons" (Windows' own setting), or null when the desktop can't be found.</summary>
+    public MenuItem? DesktopIconsItem() =>
+        DesktopIcons.Visible() is bool visible
+            ? Item(visible ? "Hide desktop icons" : "Show desktop icons", ToggleDesktopIcons)
+            : null;
+
+    /// <summary>Flips Windows' "Show desktop icons", and says so plainly if Windows wouldn't change it.</summary>
+    public void ToggleDesktopIcons()
+    {
+        if (DesktopIcons.Visible() is not bool visible) { Alert("LaunchToaster couldn't find the Windows desktop. Is Explorer running?"); return; }
+        bool ok = DesktopIcons.Set(!visible);
+        Diagnostics.Log($"Desktop icons {(visible ? "hide" : "show")}: {(ok ? "done" : "Windows didn't change it")}");
+        if (!ok)
+            Alert($"Windows didn't {(visible ? "hide" : "show")} the desktop icons.\n\nYou can switch them yourself: right-click the desktop > View > Show desktop icons.");
     }
 
     void ChangeGroupIcon(SectionVM s)
@@ -2254,9 +2318,15 @@ public partial class ShelfPanel : UserControl
         if ((sender as FrameworkElement)?.DataContext is not ItemVM item) return;
         if (item.IsEntry) { EntryMenu(item, sender, e); return; }
         if (FolderBrowser.FolderOf(item.Path) is string folder) { GroupFolderMenu(item, folder, sender, e); return; }
+        // Desktop files can be anything (documents, images…), not only apps and shortcuts.
+        bool isApp = Library.IsItemExtension(item.Path);
+        bool isLink = item.Path.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase);
+        // In the Desktop group, everything but the library's own loose shortcuts really sits on the desktop.
+        bool onDesktop = item.Section.IsDesktop &&
+            !string.Equals(Path.GetDirectoryName(item.Path)?.TrimEnd('\\'), _settings.LibraryPath.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
         var menu = new ContextMenu();
         menu.Items.Add(Item("Open", () => Launch(item), enabled: !item.IsBroken));
-        menu.Items.Add(Item("Run as administrator", () => Launch(item, asAdmin: true), enabled: !item.IsBroken));
+        if (isApp) menu.Items.Add(Item("Run as administrator", () => Launch(item, asAdmin: true), enabled: !item.IsBroken));
         menu.Items.Add(new Separator());
 
         if (item.Section.IsPinned)
@@ -2286,14 +2356,19 @@ public partial class ShelfPanel : UserControl
         }));
         menu.Items.Add(move);
         menu.Items.Add(Item("Rename…", () => RenameItem(item)));
-        menu.Items.Add(Item("Change icon…", () => ChangeItemIcon(item)));
+        if (isApp) menu.Items.Add(Item("Change icon…", () => ChangeItemIcon(item)));
         menu.Items.Add(new Separator());
-        menu.Items.Add(Item("Show shortcut in Explorer", () => SelectInExplorer(item.Path)));
-        var (target, _) = ShellLink.ReadTarget(item.Path);
-        menu.Items.Add(Item("Open app's location", () => SelectInExplorer(target), enabled: File.Exists(target) || Directory.Exists(target)));
+        menu.Items.Add(Item(isApp ? "Show shortcut in Explorer" : "Show in Explorer", () => SelectInExplorer(item.Path)));
+        if (isLink)
+        {
+            var (target, _) = ShellLink.ReadTarget(item.Path);
+            menu.Items.Add(Item("Open app's location", () => SelectInExplorer(target), enabled: File.Exists(target) || Directory.Exists(target)));
+        }
         menu.Items.Add(Item("Properties", () => ShowProperties(item.Path)));
         menu.Items.Add(new Separator());
-        menu.Items.Add(Item("Remove from shelf", () => RemoveItem(item)));
+        // From the desktop, "remove" deletes the real file (to the Recycle Bin), so say so.
+        menu.Items.Add(Item(onDesktop ? "Delete from desktop" : "Remove from shelf", () => RemoveItem(item)));
+        if (item.Section.IsDesktop && DesktopIconsItem() is { } icons) { menu.Items.Add(new Separator()); menu.Items.Add(icons); }
         Open(menu, sender, e);
     }
 
@@ -2316,7 +2391,9 @@ public partial class ShelfPanel : UserControl
         {
             var dir = Path.GetDirectoryName(item.Path)!;
             bool isFolder = Directory.Exists(item.Path);
-            var dest = Library.UniquePath(dir, Library.SafeFileName(name) + (isFolder ? "" : Path.GetExtension(item.Path)));
+            // Shortcuts are named without their extension ("Notes"); other files show it ("notes.txt").
+            bool nameHasExtension = isFolder || item.Name.Equals(item.FileName, StringComparison.OrdinalIgnoreCase);
+            var dest = Library.UniquePath(dir, Library.SafeFileName(name) + (nameHasExtension ? "" : Path.GetExtension(item.Path)));
             if (isFolder) Directory.Move(item.Path, dest);
             else File.Move(item.Path, dest);
             _usage.Rename(item.Path, dest);
@@ -2457,6 +2534,7 @@ public partial class ShelfPanel : UserControl
 
     void Alert(string message)
     {
+        Diagnostics.Log("Message: " + message.Replace("\n", " "));
         DialogOpen?.Invoke(true);
         try
         {

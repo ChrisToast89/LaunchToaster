@@ -54,6 +54,14 @@ public partial class App : Application
             return;
         }
 
+        // "Restart" from the tray: wait for the old copy to finish exiting before taking over.
+        int afterAt = Array.IndexOf(e.Args, "--after");
+        if (afterAt >= 0 && afterAt + 1 < e.Args.Length && int.TryParse(e.Args[afterAt + 1], out var oldPid))
+        {
+            try { using var old = System.Diagnostics.Process.GetProcessById(oldPid); old.WaitForExit(20_000); }
+            catch (ArgumentException) { /* already gone */ }
+        }
+
         // Carry settings and the library over from the app's previous name, once.
         Migration.FromOldName();
 
@@ -74,6 +82,7 @@ public partial class App : Application
         DispatcherUnhandledException += (_, ex) =>
         {
             LogError(ex.Exception);
+            Diagnostics.Log($"Error (recovered): {ex.Exception.GetType().Name}: {ex.Exception.Message}");
             ex.Handled = true;
         };
         AppDomain.CurrentDomain.UnhandledException += (_, ex) =>
@@ -99,6 +108,7 @@ public partial class App : Application
         _main = new MainWindow(_settings, new UsageStore());
         _main.Start();
         _tray = new Tray(_main, _settings);
+        Diagnostics.Start(Dispatcher);
 
         if (firstRun && _main.Panel.IsLibraryEmpty)
             Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, () => _main.ShowImport(null, welcome: true));
@@ -137,8 +147,10 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        var timer = System.Diagnostics.Stopwatch.StartNew();
         _main?.Cleanup();
         _tray?.Dispose();
+        if (_main != null) Diagnostics.Stop($"clean-up took {timer.ElapsedMilliseconds} ms");
         base.OnExit(e);
     }
 

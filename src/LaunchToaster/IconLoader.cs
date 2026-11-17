@@ -81,6 +81,9 @@ static class IconLoader
 
     public static void ForgetAll() => Cache.Clear();
 
+    /// <summary>How many icons are held in memory (for diagnostics).</summary>
+    public static int CachedCount => Cache.Count;
+
     static void EnsureWorker()
     {
         if (_worker != null) return;

@@ -12,6 +12,7 @@ For every setting and file, see the [configuration reference](CONFIGURATION.md).
 - [Searching](#searching)
 - [Organizing](#organizing)
 - [Sub-folders: links, documents and screenshots](#sub-folders-links-documents-and-screenshots)
+- [Your desktop](#your-desktop)
 - [Icons](#icons)
 - [Showing and hiding the shelf](#showing-and-hiding-the-shelf)
 - [The tray icon](#the-tray-icon)
@@ -148,6 +149,28 @@ tells you how many items go to the Recycle Bin with it.
 **Limits:** a sub-folder lists up to 500 items; use **Open in Explorer** for the rest. Search finds
 sub-folders by name but doesn't look inside them.
 
+## Your desktop
+
+The **Desktop** group (the monitor tile, last in the column unless you move it) shows what's on your
+desktop, live: shortcuts, documents, images, anything. It includes the shared Public desktop.
+Folders on the desktop open inside the flyout like sub-folders, titled **Desktop › Projects**.
+
+- **Clicking** a file opens it with its usual app.
+- **Searching** finds desktop items too.
+- **Dropping** a program or file on the Desktop tile puts a shortcut on your desktop.
+- **Moving** an item from the Desktop group to another group moves the actual file off the desktop and
+  into your library, which is a quick way to tidy up.
+- **Right-click > Delete from desktop** sends the real file to the Recycle Bin.
+- **Shortcuts sitting loose in your library folder** (what used to be the "Unsorted" group) appear
+  here too. Move them into proper groups whenever you like.
+
+**A clear desktop.** Pair the Desktop group with **Hide desktop icons**. It's in the ⋯ menu, the tray
+icon's Options, and the Desktop group's right-click menu. It flips Windows' own setting (right-click
+the desktop > View > Show desktop icons), so it sticks and either place can undo it. The Desktop group
+keeps showing everything while the desktop itself stays clean.
+
+To turn the Desktop group off: right-click it > **Hide the Desktop group**, or Settings > Library.
+
 ## Icons
 
 **Sizes.** Every size runs from 16 to 128 px, and 64 px suits most screens:
@@ -209,7 +232,9 @@ Right-click LaunchToaster's tray icon for a launcher menu:
 - your pinned apps,
 - every group as a submenu of its apps, with their icons,
 - **Show shelf**, **Search…** and **Add app to shelf…**,
-- **Options**: docked or summoned, screen edge, Import apps…, Open library folder, Settings…,
+- **Options**: docked or summoned, screen edge, Import apps…, Open library folder, Hide/Show desktop
+  icons, Settings…,
+- **Restart LaunchToaster**: closes and reopens it, handy if the shelf ever stops responding,
 - **Exit**.
 
 ## Keyboard
@@ -249,4 +274,14 @@ work in the Column layout only. In Panel, a sub-folder opens in Explorer.
   > uncheck automatic matching rules out a pack match.
 - **"Windows protected your PC" when installing:** the installer isn't code-signed yet. Click
   **More info > Run anyway** if you got it from the project's releases.
-- **Logs:** Settings > *Settings and logs folder* opens `%APPDATA%\LaunchToaster`.
+- **The shelf stops responding:** right-click the tray icon > **Restart LaunchToaster**. Then look in
+  `diagnostics.log` (below): it records when the shelf stopped answering and what it was using at
+  the time.
+- **Hide desktop icons does nothing:** some Windows setups ignore outside requests to change it.
+  LaunchToaster tells you when that happens. Use right-click the desktop > View > Show desktop icons
+  instead.
+- **Logs:** Settings > *Settings and logs folder* opens `%APPDATA%\LaunchToaster`:
+  - `diagnostics.log` notes resource use every 15 minutes, sleep and wake, lock and unlock, display
+    changes, messages shown, and any time the shelf's UI stopped responding for more than 5 seconds.
+  - `error.log` has the details of any error LaunchToaster recovered from.
+  - Neither leaves your PC.

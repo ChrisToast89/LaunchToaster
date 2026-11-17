@@ -551,3 +551,76 @@ public class FolderBrowserTests : IDisposable
     [InlineData(3_565_158, "3.4 MB")]
     public void Sizes_read_like_explorer(long bytes, string expected) => Assert.Equal(expected, FolderBrowser.FormatSize(bytes));
 }
+
+public class DesktopGroupTests : IDisposable
+{
+    readonly string _root = Path.Combine(Path.GetTempPath(), "launchtoaster-desktop-" + Guid.NewGuid().ToString("N"));
+    string Lib => Path.Combine(_root, "lib");
+    string Desk => Path.Combine(_root, "desk");
+    string Public => Path.Combine(_root, "public");
+    static readonly string UrlFile = string.Join(Environment.NewLine, "[InternetShortcut]", "URL=https://example.com", "");
+
+    public DesktopGroupTests()
+    {
+        Directory.CreateDirectory(Path.Combine(Lib, "Work"));
+        File.WriteAllText(Path.Combine(Lib, "Work", "Tool.url"), UrlFile);
+        File.WriteAllText(Path.Combine(Lib, "Loose.url"), UrlFile);
+        Directory.CreateDirectory(Path.Combine(Desk, "Screenshots"));
+        File.WriteAllText(Path.Combine(Desk, "notes.txt"), "x");
+        File.WriteAllText(Path.Combine(Desk, "Game.url"), UrlFile);
+        var ini = Path.Combine(Desk, "desktop.ini");
+        File.WriteAllText(ini, "");
+        File.SetAttributes(ini, FileAttributes.Hidden | FileAttributes.System);
+        Directory.CreateDirectory(Public);
+        File.WriteAllText(Path.Combine(Public, "Shared.url"), UrlFile);
+    }
+
+    public void Dispose()
+    {
+        try { File.SetAttributes(Path.Combine(Desk, "desktop.ini"), FileAttributes.Normal); } catch { }
+        try { Directory.Delete(_root, recursive: true); } catch { }
+    }
+
+    [Fact]
+    public void Desktop_group_replaces_unsorted_and_shows_everything_on_the_desktop()
+    {
+        var sections = Library.Load(Lib, new List<string>(), new[] { Desk, Public });
+        Assert.DoesNotContain(sections, s => s.IsRoot);
+        var desktop = Assert.Single(sections, s => s.IsDesktop);
+        Assert.Equal("Desktop", desktop.Name);
+        Assert.Equal(Desk, desktop.Path);
+        // Folders, any file type (with its extension), shortcuts without theirs, the shared desktop, and the library's loose files.
+        Assert.Equal(new[] { "Game", "Loose", "notes.txt", "Screenshots", "Shared" }, desktop.Items.Select(i => i.Name));
+        Assert.Contains(Public, desktop.ExtraFolders);
+        Assert.Contains(Lib, desktop.ExtraFolders);
+        // After the ordinary groups.
+        Assert.True(sections.IndexOf(desktop) > sections.FindIndex(s => s.Name == "Work"));
+        Assert.Equal(Path.Combine(Desk, "Screenshots"), FolderBrowser.FolderOf(desktop.Items.Single(i => i.Name == "Screenshots").Path));
+    }
+
+    [Fact]
+    public void Without_the_desktop_group_loose_files_are_unsorted()
+    {
+        var sections = Library.Load(Lib, new List<string>());
+        Assert.DoesNotContain(sections, s => s.IsDesktop);
+        Assert.Equal("Loose", Assert.Single(Assert.Single(sections, s => s.IsRoot).Items).Name);
+    }
+
+    [Fact]
+    public void A_library_group_called_desktop_keeps_its_name()
+    {
+        Directory.CreateDirectory(Path.Combine(Lib, "Desktop"));
+        var sections = Library.Load(Lib, new List<string>(), new[] { Desk });
+        Assert.Single(sections, s => s.Name == "Desktop" && !s.IsDesktop);
+        Assert.Equal("Windows desktop", Assert.Single(sections, s => s.IsDesktop).Name);
+    }
+
+    [Fact]
+    public void Settings_can_turn_the_desktop_group_off_and_point_it_elsewhere()
+    {
+        var settings = new ShelfSettings { LibraryPath = Lib, DesktopFoldersOverride = new[] { Desk } };
+        Assert.Contains(Library.Load(settings), s => s.IsDesktop && s.Path == Desk);
+        settings.ShowDesktopGroup = false;
+        Assert.DoesNotContain(Library.Load(settings), s => s.IsDesktop);
+    }
+}

@@ -31,6 +31,12 @@ static class RenderMode
         var settings = ShelfSettings.Load();
         if (Opt("--library") is string lib) settings.LibraryPath = Path.GetFullPath(lib);
         if (Opt("--icon-pack") is string iconPack) settings.IconPacks = new() { Path.GetFullPath(iconPack) };
+        // Never show the real desktop in a render unless asked: --desktop <folder> uses a stand-in, --desktop none hides it.
+        var desktopOpt = Opt("--desktop");
+        if (desktopOpt == "none") settings.ShowDesktopGroup = false;
+        else if (desktopOpt == "real") settings.ShowDesktopGroup = true;
+        else if (desktopOpt != null) { settings.ShowDesktopGroup = true; settings.DesktopFoldersOverride = new[] { Path.GetFullPath(desktopOpt) }; }
+        else settings.ShowDesktopGroup = false;
         if (Opt("--icon") is not null) settings.IconSize = ShelfSettings.ClampIcon(Num("--icon", 44));
         settings.CollapsedSections.Clear();
         settings.SectionIconSizes.Clear();

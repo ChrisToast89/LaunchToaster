@@ -49,9 +49,27 @@ sealed class Tray : IDisposable
         return SystemIcons.Application;
     }
 
+    /// <summary>
+    /// Removes menu items and frees them: a cleared item that isn't disposed keeps its submenu's
+    /// window and handles, which piled up a little every time the tray menu was opened. The cached
+    /// icons are shared, so they're detached first, not disposed.
+    /// </summary>
+    static void Free(ToolStripItemCollection items)
+    {
+        var old = new ToolStripItem[items.Count];
+        items.CopyTo(old, 0);
+        items.Clear();
+        foreach (var item in old)
+        {
+            if (item is ToolStripMenuItem mi) Free(mi.DropDownItems);
+            item.Image = null;
+            item.Dispose();
+        }
+    }
+
     void Build(ContextMenuStrip strip)
     {
-        strip.Items.Clear();
+        Free(strip.Items);
         ToolStripMenuItem Item(string text, Action action, bool check = false, Image? image = null)
         {
             var mi = new ToolStripMenuItem(text, image) { Checked = check };
@@ -78,7 +96,7 @@ sealed class Tray : IDisposable
             var captured = group;
             g.DropDownOpening += (_, _) =>
             {
-                g.DropDownItems.Clear();
+                Free(g.DropDownItems);
                 foreach (var app in captured.Items) g.DropDownItems.Add(AppItem(app));
             };
             strip.Items.Add(g);
@@ -99,9 +117,13 @@ sealed class Tray : IDisposable
         options.DropDownItems.Add(new ToolStripSeparator());
         options.DropDownItems.Add(Item("Import apps…", () => _main.ShowImport(null)));
         options.DropDownItems.Add(Item("Open library folder", () => ShelfPanel.OpenInExplorer(_settings.LibraryPath)));
+        if (DesktopIcons.Visible() is bool iconsShown)
+            options.DropDownItems.Add(Item(iconsShown ? "Hide desktop icons" : "Show desktop icons", _main.Panel.ToggleDesktopIcons));
         options.DropDownItems.Add(Item("Settings…", _main.ShowSettings));
         strip.Items.Add(options);
         strip.Items.Add(new ToolStripSeparator());
+        // If the shelf ever stops responding, this gets a fresh copy without a trip to the Start menu.
+        strip.Items.Add(Item("Restart LaunchToaster", _main.RestartApp));
         strip.Items.Add(Item("Exit", _main.ExitApp));
     }
 

@@ -65,6 +65,7 @@ public static class GroupIcons
         (Word("internet|web|browser\\w*|online|social|chat|communication\\w*"), "E774"),
         (Word("mail|email"), "E715"),
         (Word("office|document\\w*|work|productiv\\w*|writing|notes"), "E8A5"),
+        (Word("desktop"), "E7F4"),   // a monitor: the Desktop group ("Windows desktop" too, so it comes before "windows")
         (Word("system|settings|admin\\w*|windows"), "E713"),
         (Word("util\\w*|tool\\w*|accessor\\w*"), "E90F"),
         (Word("codec\\w*|driver\\w*|filter\\w*"), "E9E9"),

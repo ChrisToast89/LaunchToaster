@@ -1094,13 +1094,50 @@ public partial class ShelfPanel : UserControl
         catch (Exception ex) { Alert($"Couldn't add {dlg.FolderName}.\n\n{ex.Message}"); }
     }
 
+    /// <summary>
+    /// Right-click on This PC, the Recycle Bin or another system icon in the Desktop group. They
+    /// aren't files, so there's nothing to rename, move or delete.
+    /// </summary>
+    void ShellItemMenu(ItemVM item, object sender, ContextMenuEventArgs e)
+    {
+        var menu = new ContextMenu();
+        menu.Items.Add(Item("Open", () => Launch(item)));
+        if (item.Path.Equals(DesktopShellItems.PathOf(DesktopShellItems.RecycleBin), StringComparison.OrdinalIgnoreCase))
+            menu.Items.Add(Item("Empty Recycle Bin", EmptyRecycleBin));
+        menu.Items.Add(new Separator());
+        menu.Items.Add(Item("Add to shelf (pin)", () => PinPaths(new[] { item.Path }),
+            enabled: PinnedSection?.Items.Any(i => i.Name.Equals(item.Name, StringComparison.OrdinalIgnoreCase)) != true));
+        if (DesktopIconsItem() is { } icons) { menu.Items.Add(new Separator()); menu.Items.Add(icons); }
+        Open(menu, sender, e);
+    }
+
+    /// <summary>Windows asks to confirm and shows its own progress; LaunchToaster only starts it.</summary>
+    void EmptyRecycleBin()
+    {
+        CloseFlyout();
+        var owner = Window.GetWindow(this) is { } w ? new System.Windows.Interop.WindowInteropHelper(w).Handle : IntPtr.Zero;
+        DialogOpen?.Invoke(true);
+        try { Native.SHEmptyRecycleBin(owner, null, 0); }
+        catch (Exception ex) { Diagnostics.Log($"Empty Recycle Bin failed: {ex.Message}"); }
+        finally { DialogOpen?.Invoke(false); }
+    }
+
     /// <summary>Right-click on a sub-folder (a real folder or a folder link) in a group.</summary>
     void GroupFolderMenu(ItemVM item, string dir, object sender, ContextMenuEventArgs e)
     {
         bool isLink = !Directory.Exists(item.Path);
         var menu = new ContextMenu();
-        menu.Items.Add(Item("Open", () => OpenSubFolder(item, dir, sender as FrameworkElement)));
-        menu.Items.Add(Item("Open in Explorer", () => OpenInExplorer(dir)));
+        if (item.Section.IsDesktop)
+        {
+            // Clicking a desktop folder opens Explorer, so browsing in the flyout is the extra here.
+            menu.Items.Add(Item("Open in Explorer", () => { OpenInExplorer(dir); CloseFlyout(); }));
+            menu.Items.Add(Item("Show contents here", () => OpenSubFolder(item, dir, sender as FrameworkElement)));
+        }
+        else
+        {
+            menu.Items.Add(Item("Open", () => OpenSubFolder(item, dir, sender as FrameworkElement)));
+            menu.Items.Add(Item("Open in Explorer", () => OpenInExplorer(dir)));
+        }
         menu.Items.Add(new Separator());
         if (item.Section.IsPinned)
             menu.Items.Add(Item("Remove from shelf (unpin)", () => Unpin(item)));
@@ -1779,8 +1816,12 @@ public partial class ShelfPanel : UserControl
         }
         try
         {
-            var psi = new ProcessStartInfo(item.Path) { UseShellExecute = true };
-            if (asAdmin) psi.Verb = "runas";
+            // This PC and the other system icons open through Explorer, as from the desktop.
+            bool shellItem = DesktopShellItems.IsShellPath(item.Path);
+            var psi = shellItem
+                ? new ProcessStartInfo("explorer.exe", "shell:" + item.Path) { UseShellExecute = true }
+                : new ProcessStartInfo(item.Path) { UseShellExecute = true };
+            if (asAdmin && !shellItem) psi.Verb = "runas";
             Process.Start(psi);
             _usage.RecordLaunch(item.Path);
             if (ColumnLayout) CloseFlyout(); else ClearSearch();
@@ -1804,7 +1845,13 @@ public partial class ShelfPanel : UserControl
         if ((sender as FrameworkElement)?.DataContext is not ItemVM item) return;
         if (item.IsEntry) { OpenEntry(item, sender as FrameworkElement); return; }
         // A sub-folder (or a link to a folder) opens inside the flyout; in the panel layout, in Explorer.
-        if (ColumnLayout && FolderBrowser.FolderOf(item.Path) is string dir) { OpenSubFolder(item, dir, sender as FrameworkElement); return; }
+        // Folders on the desktop open in Explorer, as they would from the desktop itself.
+        if (ColumnLayout && FolderBrowser.FolderOf(item.Path) is string dir)
+        {
+            if (item.Section.IsDesktop) { OpenInExplorer(dir); CloseFlyout(); Launched?.Invoke(); return; }
+            OpenSubFolder(item, dir, sender as FrameworkElement);
+            return;
+        }
         Launch(item, Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift));
     }
 
@@ -1826,6 +1873,7 @@ public partial class ShelfPanel : UserControl
     {
         if (_pressed is not ItemVM item || !DragThresholdPassed(e)) return;
         _pressed = null;
+        if (DesktopShellItems.IsShellPath(item.Path)) return;   // This PC and the like aren't files to drag anywhere
         _suppressClick = true;
         ((UIElement)sender).ReleaseMouseCapture();
         var data = new DataObject();
@@ -2214,20 +2262,29 @@ public partial class ShelfPanel : UserControl
         Open(menu, sender, e);
     }
 
-    /// <summary>"Hide desktop icons" / "Show desktop icons" (Windows' own setting), or null when the desktop can't be found.</summary>
-    public MenuItem? DesktopIconsItem() =>
-        DesktopIcons.Visible() is bool visible
-            ? Item(visible ? "Hide desktop icons" : "Show desktop icons", ToggleDesktopIcons)
-            : null;
+    /// <summary>Menu wording for Windows' own desktop icons (not the shelf's Desktop group).</summary>
+    public static string DesktopIconsLabel(bool visible) =>
+        visible ? "Hide icons on the Windows desktop" : "Show icons on the Windows desktop";
 
-    /// <summary>Flips Windows' "Show desktop icons", and says so plainly if Windows wouldn't change it.</summary>
+    /// <summary>The menu item that hides or shows the Windows desktop's icons, or null when the desktop can't be found.</summary>
+    public MenuItem? DesktopIconsItem() =>
+        DesktopIcons.Visible() is bool visible ? Item(DesktopIconsLabel(visible), ToggleDesktopIcons) : null;
+
+    /// <summary>Flips Windows' "Show desktop icons".</summary>
     public void ToggleDesktopIcons()
     {
         if (DesktopIcons.Visible() is not bool visible) { Alert("LaunchToaster couldn't find the Windows desktop. Is Explorer running?"); return; }
-        bool ok = DesktopIcons.Set(!visible);
-        Diagnostics.Log($"Desktop icons {(visible ? "hide" : "show")}: {(ok ? "done" : "Windows didn't change it")}");
+        SetDesktopIcons(!visible);
+    }
+
+    /// <summary>Shows or hides the Windows desktop's icons, and says so plainly if Windows wouldn't change it.</summary>
+    public bool SetDesktopIcons(bool show)
+    {
+        bool ok = DesktopIcons.Set(show);
+        Diagnostics.Log($"Windows desktop icons {(show ? "show" : "hide")}: {(ok ? "done" : "Windows didn't change it")}");
         if (!ok)
-            Alert($"Windows didn't {(visible ? "hide" : "show")} the desktop icons.\n\nYou can switch them yourself: right-click the desktop > View > Show desktop icons.");
+            Alert($"Windows didn't {(show ? "show" : "hide")} the desktop icons.\n\nYou can switch them yourself: right-click the desktop > View > Show desktop icons.");
+        return ok;
     }
 
     void ChangeGroupIcon(SectionVM s)
@@ -2317,6 +2374,7 @@ public partial class ShelfPanel : UserControl
         e.Handled = true;
         if ((sender as FrameworkElement)?.DataContext is not ItemVM item) return;
         if (item.IsEntry) { EntryMenu(item, sender, e); return; }
+        if (DesktopShellItems.IsShellPath(item.Path)) { ShellItemMenu(item, sender, e); return; }
         if (FolderBrowser.FolderOf(item.Path) is string folder) { GroupFolderMenu(item, folder, sender, e); return; }
         // Desktop files can be anything (documents, images…), not only apps and shortcuts.
         bool isApp = Library.IsItemExtension(item.Path);

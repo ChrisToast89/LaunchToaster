@@ -169,14 +169,19 @@ public sealed class ShelfSettings
     }
 
     /// <summary>
-    /// Show a Desktop group with what's on your desktop (folders open like sub-folders). It also
-    /// holds any files placed directly in the library folder, which otherwise form "Unsorted".
+    /// Show a Desktop group with what's on your desktop, including This PC and the other system
+    /// icons turned on in Windows. It also holds any files placed directly in the library folder,
+    /// which otherwise form "Unsorted".
     /// </summary>
     public bool ShowDesktopGroup { get; set; } = true;
 
     /// <summary>Folders to show as the desktop instead of the real ones (rendering and tests). Not saved.</summary>
     [JsonIgnore]
     public IReadOnlyList<string>? DesktopFoldersOverride { get; set; }
+
+    /// <summary>System desktop icons to show instead of the ones turned on in Windows (rendering and tests). Not saved.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<ShelfItem>? DesktopShellItemsOverride { get; set; }
 
     /// <summary>Show a "Recent" section with the most recently launched apps.</summary>
     public bool ShowRecent { get; set; } = true;

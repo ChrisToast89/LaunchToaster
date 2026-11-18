@@ -211,7 +211,10 @@
                 </DockPanel>
                 <CheckBox x:Name="DesktopGroupCheck" Content="Show my desktop as a group" Margin="0,10,0,0" Click="DesktopGroup_Click"/>
                 <TextBlock Style="{StaticResource Hint}" Margin="24,0,0,4"
-                           Text="A Desktop group shows what's on your desktop, and folders there open like sub-folders. Pair it with Hide desktop icons (the ⋯ menu or the tray) for a clear desktop. Shortcuts sitting loose in the library folder appear here too."/>
+                           Text="A Desktop group shows what's on your desktop; its folders open in File Explorer. Shortcuts sitting loose in the library folder appear here too."/>
+                <CheckBox x:Name="HideDesktopIconsCheck" Content="Hide the icons on the Windows desktop" Margin="0,6,0,0" Click="HideDesktopIcons_Click"/>
+                <TextBlock Style="{StaticResource Hint}" Margin="24,0,0,4"
+                           Text="Windows' own setting (right-click the desktop &gt; View &gt; Show desktop icons). Nothing on the desktop is moved or deleted; the Desktop group still shows it all."/>
                 <WrapPanel Margin="0,10,0,0">
                     <Button Content="Import apps…" Margin="0,0,8,8" Padding="12,4" Click="Import_Click"/>
                     <Button x:Name="MissingButton" Margin="0,0,8,8" Padding="12,4" Click="Missing_Click"/>

@@ -153,9 +153,16 @@ sub-folders by name but doesn't look inside them.
 
 The **Desktop** group (the monitor tile, last in the column unless you move it) shows what's on your
 desktop, live: shortcuts, documents, images, anything. It includes the shared Public desktop.
-Folders on the desktop open inside the flyout like sub-folders, titled **Desktop › Projects**.
+Windows' system icons that you have turned on come first: **This PC**, the **Recycle Bin**,
+**Network**, **Control Panel** and your user folder. Choose which in Windows: Settings >
+Personalization > Themes > Desktop icon settings.
 
-- **Clicking** a file opens it with its usual app.
+- **Clicking** a file opens it with its usual app. Clicking a folder opens it in File Explorer, as it
+  would from the desktop. To browse a folder in the flyout instead, right-click it > **Show contents
+  here** (titled **Desktop › Projects**).
+- **This PC and the other system icons** open as they do from the desktop. Right-click one to pin it
+  to the shelf, or the Recycle Bin to empty it (Windows asks first). They aren't files, so they can't
+  be renamed, moved or deleted.
 - **Searching** finds desktop items too.
 - **Dropping** a program or file on the Desktop tile puts a shortcut on your desktop.
 - **Moving** an item from the Desktop group to another group moves the actual file off the desktop and
@@ -164,10 +171,11 @@ Folders on the desktop open inside the flyout like sub-folders, titled **Desktop
 - **Shortcuts sitting loose in your library folder** (what used to be the "Unsorted" group) appear
   here too. Move them into proper groups whenever you like.
 
-**A clear desktop.** Pair the Desktop group with **Hide desktop icons**. It's in the ⋯ menu, the tray
-icon's Options, and the Desktop group's right-click menu. It flips Windows' own setting (right-click
-the desktop > View > Show desktop icons), so it sticks and either place can undo it. The Desktop group
-keeps showing everything while the desktop itself stays clean.
+**A clear desktop.** Pair the Desktop group with **Hide the icons on the Windows desktop**, in
+Settings > Library. It's also in the ⋯ menu, the tray icon's Options and the Desktop group's
+right-click menu. It flips Windows' own setting (right-click the desktop > View > Show desktop
+icons), so it sticks and either place can undo it. Nothing on the desktop is moved or deleted: the
+Desktop group keeps showing everything while the desktop itself stays clean.
 
 To turn the Desktop group off: right-click it > **Hide the Desktop group**, or Settings > Library.
 
@@ -278,9 +286,8 @@ work in the Column layout only. In Panel, a sub-folder opens in Explorer.
   `diagnostics.log` (below): it records when the shelf stopped answering and what it was using at
   the time. A shelf that stops redrawing after a fullscreen game or video now recovers by itself
   within a couple of seconds, and the log notes it.
-- **Hide desktop icons does nothing:** some Windows setups ignore outside requests to change it.
-  LaunchToaster tells you when that happens. Use right-click the desktop > View > Show desktop icons
-  instead.
+- **Hiding the Windows desktop icons does nothing:** if Explorer doesn't make the change,
+  LaunchToaster tells you. Use right-click the desktop > View > Show desktop icons instead.
 - **Logs:** Settings > *Settings and logs folder* opens `%APPDATA%\LaunchToaster`:
   - `diagnostics.log` notes resource use every 15 minutes, sleep and wake, lock and unlock, display
     changes, fullscreen apps opening and closing, messages shown, any time the shelf's UI stopped

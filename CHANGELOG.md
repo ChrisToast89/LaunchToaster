@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.8.3
+
+- **This PC in the Desktop group.** Windows' system desktop icons that you have turned on (This PC, Recycle Bin, Network, Control Panel, your user folder) now head the Desktop group with their Windows icons, so hiding the desktop's icons doesn't lose them. Click to open, as from the desktop. Right-click to pin one to the shelf, or to empty the Recycle Bin (Windows asks first). Choose which ones in Windows: Settings > Personalization > Themes > Desktop icon settings.
+
+## 0.8.2
+
+- **Fixed: hiding the Windows desktop icons didn't work.** LaunchToaster now sends Explorer the same command as the desktop's View > Show desktop icons, waits for Explorer to apply it, and no longer tries a second method that could undo the first.
+- **Hide the icons on the Windows desktop** is now a checkbox in Settings > Library, beside the Desktop group. It's also still in the ⋯ menu, tray Options and the Desktop group's right-click menu, now worded so it can't be mistaken for hiding the Desktop group.
+- **Folders in the Desktop group open in File Explorer** when clicked, as they would from the desktop. Right-click > Show contents here still browses one in the flyout.
+
 ## 0.8.1
 
 - **Fixed: the shelf could freeze after a fullscreen video or game.** While a fullscreen app owns the screen, Windows can report frames as not shown, and WPF could then stop redrawing the shelf for good. The shelf still took clicks but never updated, so it looked frozen. LaunchToaster now checks every second for drawing work stuck in the queue and restarts the drawing when it finds some, usually within 2 seconds.

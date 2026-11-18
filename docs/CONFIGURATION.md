@@ -68,7 +68,8 @@ Imported packages are unpacked to `%APPDATA%\LaunchToaster\Icon packs\<name>`.
 | Setting | What it does |
 |---|---|
 | Library folder | Where your groups and shortcuts live. **Change…** points LaunchToaster at another folder; nothing is moved |
-| Show my desktop as a group | On. A **Desktop** group shows your desktop live (folders open like sub-folders), plus any files loose in the library folder |
+| Show my desktop as a group | On. A **Desktop** group shows your desktop live (its folders open in File Explorer), led by the system icons turned on in Windows' Desktop icon settings (This PC, Recycle Bin…), plus any files loose in the library folder |
+| Hide the icons on the Windows desktop | Windows' own "Show desktop icons" setting, shown and changed here. Not stored in `settings.json`: Windows keeps it |
 | Import apps… | Opens the import wizard (desktop, Start menu, Store apps) |
 | Remove N missing shortcuts… | Sends shortcuts to uninstalled apps to the Recycle Bin, after listing them |
 

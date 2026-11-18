@@ -64,7 +64,8 @@ public static class Library
     public static List<ShelfSection> Load(ShelfSettings settings)
     {
         var desktop = settings.ShowDesktopGroup ? settings.DesktopFoldersOverride ?? DesktopFolders() : null;
-        var sections = Load(settings.LibraryPath, settings.SectionOrder, desktop);
+        var system = desktop != null ? settings.DesktopShellItemsOverride ?? DesktopShellItems.Shown() : null;
+        var sections = Load(settings.LibraryPath, settings.SectionOrder, desktop, system);
         foreach (var s in sections)
         {
             var ordered = ApplyOrder(s.Items, settings.GetItemOrder(s.IsRoot ? UnsortedName : s.Name));
@@ -112,7 +113,9 @@ public static class Library
     }
 
     /// <param name="desktop">The desktop folders to show as the Desktop group (yours first), or null for no Desktop group.</param>
-    public static List<ShelfSection> Load(string root, IReadOnlyList<string> order, IReadOnlyList<string>? desktop = null)
+    /// <param name="systemItems">Windows' system desktop icons (This PC and so on) to list first in the Desktop group.</param>
+    public static List<ShelfSection> Load(string root, IReadOnlyList<string> order, IReadOnlyList<string>? desktop = null,
+                                          IReadOnlyList<ShelfItem>? systemItems = null)
     {
         EnsureExists(root);
         var sections = new List<ShelfSection>();
@@ -140,6 +143,8 @@ public static class Library
                 ExtraFolders = desktop.Skip(1).Append(root).ToList(),
             };
             var items = desktop.SelectMany(ReadDesktop).Concat(loose);
+            // As on the desktop itself, This PC and the other system icons come first.
+            group.Items.AddRange(systemItems ?? []);
             group.Items.AddRange(items.OrderBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase));
             sections.Add(group);
         }
@@ -238,6 +243,13 @@ public static class Library
     /// </summary>
     public static string AddToSection(string sectionDir, string source)
     {
+        if (DesktopShellItems.IsShellPath(source))
+        {
+            // This PC and the like: a shortcut to the shell item itself, as Windows makes when you drag one.
+            var shellLink = UniquePath(sectionDir, SafeFileName(DesktopShellItems.NameOf(source[2..])) + ".lnk");
+            ShellLink.CreateFromParsingName(shellLink, source);
+            return shellLink;
+        }
         var ext = System.IO.Path.GetExtension(source);
         if (File.Exists(source) && (ext.Equals(".lnk", StringComparison.OrdinalIgnoreCase) ||
                                     ext.Equals(".url", StringComparison.OrdinalIgnoreCase) ||

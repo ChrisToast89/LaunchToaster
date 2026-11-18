@@ -25,8 +25,8 @@ piling up on the desktop.
   folders such as Screenshots. Browse them in the flyout as a list you can sort by name, size, type or
   date. Files open with their usual app and drag out as ordinary files.
 - **Your desktop, without the clutter.** A Desktop group shows everything on your desktop, live, with
-  its folders browsable in place. One click hides Windows' desktop icons so the desktop itself stays
-  clean.
+  its folders a click from File Explorer. One setting hides Windows' desktop icons so the desktop
+  itself stays clean.
 - **Type to launch.** Start typing anywhere on the shelf. Initials work too: `vs` finds Visual Studio.
 - **Your icons, your way.** Sizes from 16 to 128 px for the shelf, each group and sub-folder lists.
   Pick a symbol and color for each group, and any icon for any app. Icon packs are supported,

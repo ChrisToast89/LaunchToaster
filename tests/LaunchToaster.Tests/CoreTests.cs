@@ -599,6 +599,33 @@ public class DesktopGroupTests : IDisposable
     }
 
     [Fact]
+    public void System_icons_turned_on_in_Windows_come_first_in_the_desktop_group()
+    {
+        // This PC turned on, Network turned off, the rest never changed (so only the Recycle Bin shows by default).
+        var shown = DesktopShellItems.Shown(c => c switch { DesktopShellItems.ThisPc => 0, DesktopShellItems.Network => 1, _ => null });
+        Assert.Equal(new[] { "This PC", "Recycle Bin" }, shown.Select(i => i.Name));
+        Assert.All(shown, i => Assert.True(DesktopShellItems.IsShellPath(i.Path)));
+        Assert.Equal("::" + DesktopShellItems.ThisPc, shown[0].Path);
+
+        var desktop = Library.Load(Lib, new List<string>(), new[] { Desk }, shown).Single(s => s.IsDesktop);
+        Assert.Equal(new[] { "This PC", "Recycle Bin", "Game", "Loose", "notes.txt", "Screenshots" }, desktop.Items.Select(i => i.Name));
+        // Not files: never a sub-folder, never reported missing.
+        Assert.Null(FolderBrowser.FolderOf(shown[0].Path));
+        Assert.False(Library.IsBroken(shown[0].Path));
+        Assert.False(DesktopShellItems.IsShellPath(Path.Combine(Desk, "notes.txt")));
+    }
+
+    [Fact]
+    public void Pinning_This_PC_makes_a_shortcut_to_it()
+    {
+        var pinned = Path.Combine(Lib, Library.PinnedName);
+        Directory.CreateDirectory(pinned);
+        var link = Library.AddToSection(pinned, DesktopShellItems.PathOf(DesktopShellItems.ThisPc));
+        Assert.Equal("This PC.lnk", Path.GetFileName(link));
+        Assert.True(File.Exists(link));
+    }
+
+    [Fact]
     public void Without_the_desktop_group_loose_files_are_unsorted()
     {
         var sections = Library.Load(Lib, new List<string>());

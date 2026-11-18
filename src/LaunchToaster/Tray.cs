@@ -118,7 +118,7 @@ sealed class Tray : IDisposable
         options.DropDownItems.Add(Item("Import apps…", () => _main.ShowImport(null)));
         options.DropDownItems.Add(Item("Open library folder", () => ShelfPanel.OpenInExplorer(_settings.LibraryPath)));
         if (DesktopIcons.Visible() is bool iconsShown)
-            options.DropDownItems.Add(Item(iconsShown ? "Hide desktop icons" : "Show desktop icons", _main.Panel.ToggleDesktopIcons));
+            options.DropDownItems.Add(Item(ShelfPanel.DesktopIconsLabel(iconsShown), _main.Panel.ToggleDesktopIcons));
         options.DropDownItems.Add(Item("Settings…", _main.ShowSettings));
         strip.Items.Add(options);
         strip.Items.Add(new ToolStripSeparator());

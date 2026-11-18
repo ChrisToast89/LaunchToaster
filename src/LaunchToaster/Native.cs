@@ -76,6 +76,8 @@ static class Native
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFOEX info);
     [DllImport("user32.dll")] public static extern IntPtr MonitorFromPoint(POINT pt, uint flags);
     [DllImport("user32.dll")] public static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
+    /// <summary>Empties the Recycle Bin; with no flags Windows asks first and shows its own progress.</summary>
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)] public static extern int SHEmptyRecycleBin(IntPtr hwnd, string? rootPath, uint flags);
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)] public static extern bool SHObjectProperties(IntPtr hwnd, uint type, string name, string? page);
     [DllImport("kernel32.dll")] public static extern bool AttachConsole(int pid);
     [DllImport("shcore.dll")] public static extern int GetDpiForMonitor(IntPtr hmonitor, int dpiType, out uint dpiX, out uint dpiY);
@@ -133,7 +135,7 @@ static class Native
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string? cls, string? title);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string? cls, string? title);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hWnd);
-    [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+    [DllImport("user32.dll")] static extern IntPtr SendMessageTimeout(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam, uint flags, uint timeoutMs, out IntPtr result);
     delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr data);
     [DllImport("user32.dll")] static extern bool EnumWindows(EnumWindowsProc proc, IntPtr data);
 
@@ -167,15 +169,16 @@ static class Native
 
     /// <summary>
     /// Flips Windows' own "Show desktop icons" setting, exactly as the desktop's right-click menu
-    /// (View > Show desktop icons) does, so it sticks and can be undone from either place.
+    /// (View > Show desktop icons) does, so it sticks and can be undone from either place. False if
+    /// the desktop can't be found or Explorer doesn't answer within 3 seconds (it's never waited on longer).
     /// </summary>
     public static bool ToggleDesktopIcons()
     {
         const int WM_COMMAND = 0x0111, ToggleDesktopIconsCommand = 0x7402;
+        const uint SMTO_ABORTIFHUNG = 0x2;
         var view = DesktopView();
         if (view == IntPtr.Zero) return false;
-        SendMessage(view, WM_COMMAND, new IntPtr(ToggleDesktopIconsCommand), IntPtr.Zero);
-        return true;
+        return SendMessageTimeout(view, WM_COMMAND, new IntPtr(ToggleDesktopIconsCommand), IntPtr.Zero, SMTO_ABORTIFHUNG, 3000, out _) != IntPtr.Zero;
     }
 
     /// <summary>GDI or USER objects a process holds (flags 0 = GDI, 1 = USER); for diagnostics.</summary>

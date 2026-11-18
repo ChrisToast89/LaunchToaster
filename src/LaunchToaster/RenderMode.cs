@@ -35,7 +35,13 @@ static class RenderMode
         var desktopOpt = Opt("--desktop");
         if (desktopOpt == "none") settings.ShowDesktopGroup = false;
         else if (desktopOpt == "real") settings.ShowDesktopGroup = true;
-        else if (desktopOpt != null) { settings.ShowDesktopGroup = true; settings.DesktopFoldersOverride = new[] { Path.GetFullPath(desktopOpt) }; }
+        else if (desktopOpt != null)
+        {
+            // A stand-in desktop shows This PC and the Recycle Bin, whatever this PC has turned on.
+            settings.ShowDesktopGroup = true;
+            settings.DesktopFoldersOverride = new[] { Path.GetFullPath(desktopOpt) };
+            settings.DesktopShellItemsOverride = DesktopShellItems.Shown(c => c is DesktopShellItems.ThisPc or DesktopShellItems.RecycleBin ? 0 : 1);
+        }
         else settings.ShowDesktopGroup = false;
         if (Opt("--icon") is not null) settings.IconSize = ShelfSettings.ClampIcon(Num("--icon", 44));
         settings.CollapsedSections.Clear();

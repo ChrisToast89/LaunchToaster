@@ -19,6 +19,7 @@ public partial class SettingsWindow : Window
     public SettingsWindow(MainWindow host, ShelfSettings settings)
     {
         _host = host;
+        Activated += (_, _) => { if (IsLoaded) ShowDesktopIconsState(); };
         S = settings;
         InitializeComponent();
         _placementTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
@@ -76,6 +77,7 @@ public partial class SettingsWindow : Window
         RecentValue.Text = S.RecentCount.ToString();
         LibraryBox.Text = S.LibraryPath;
         DesktopGroupCheck.IsChecked = S.ShowDesktopGroup;
+        ShowDesktopIconsState();
         MatchPacksCheck.IsChecked = S.MatchIconPacks;
         LoadPacks();
         StartupCheck.IsChecked = MainWindow.StartsWithWindows();
@@ -285,6 +287,20 @@ public partial class SettingsWindow : Window
         S.ShowDesktopGroup = DesktopGroupCheck.IsChecked == true;
         Save();
         _host.ApplyLibrary();   // re-watches the desktop and reloads
+    }
+
+    /// <summary>Mirrors Windows' current desktop-icons setting (it can also change from the desktop's own menu).</summary>
+    void ShowDesktopIconsState()
+    {
+        var visible = DesktopIcons.Visible();
+        HideDesktopIconsCheck.IsEnabled = visible != null;
+        HideDesktopIconsCheck.IsChecked = visible == false;
+    }
+
+    void HideDesktopIcons_Click(object sender, RoutedEventArgs e)
+    {
+        _host.Panel.SetDesktopIcons(show: HideDesktopIconsCheck.IsChecked != true);
+        ShowDesktopIconsState();
     }
 
     void Recent_Click(object sender, RoutedEventArgs e)

@@ -100,7 +100,7 @@ the Settings window:
 |---|---|
 | `Documents\LaunchToaster Library` | **Your library**, the default location. Each folder is a group, and each shortcut in it is an app. Folders inside a group are its sub-folders. `Pinned` holds the pinned apps. Files directly in the library show in the **Desktop** group (or in **Unsorted** when the Desktop group is off) |
 | Your desktop and the Public desktop | Shown live as the **Desktop** group. Nothing is copied |
-| `%APPDATA%\LaunchToaster\diagnostics.log` | Running notes for tracking down problems: resource use every 15 minutes, sleep/wake, lock/unlock, display changes, messages, and UI stalls over 5 seconds. Up to 1 MB, then it starts a new file |
+| `%APPDATA%\LaunchToaster\diagnostics.log` | Running notes for tracking down problems: resource use every 15 minutes, sleep/wake, lock/unlock, display changes, fullscreen apps, messages, UI stalls over 5 seconds, and render restarts. Up to 1 MB, then it starts a new file |
 | `%APPDATA%\LaunchToaster\error.log` | Details of errors LaunchToaster recovered from |
 | `%APPDATA%\LaunchToaster\settings.json` | All settings (see below) |
 | `%APPDATA%\LaunchToaster\usage.json` | Launch history for Recent and search ranking. Clear it from the Recent group's right-click menu |

@@ -276,12 +276,14 @@ work in the Column layout only. In Panel, a sub-folder opens in Explorer.
   **More info > Run anyway** if you got it from the project's releases.
 - **The shelf stops responding:** right-click the tray icon > **Restart LaunchToaster**. Then look in
   `diagnostics.log` (below): it records when the shelf stopped answering and what it was using at
-  the time.
+  the time. A shelf that stops redrawing after a fullscreen game or video now recovers by itself
+  within a couple of seconds, and the log notes it.
 - **Hide desktop icons does nothing:** some Windows setups ignore outside requests to change it.
   LaunchToaster tells you when that happens. Use right-click the desktop > View > Show desktop icons
   instead.
 - **Logs:** Settings > *Settings and logs folder* opens `%APPDATA%\LaunchToaster`:
   - `diagnostics.log` notes resource use every 15 minutes, sleep and wake, lock and unlock, display
-    changes, messages shown, and any time the shelf's UI stopped responding for more than 5 seconds.
+    changes, fullscreen apps opening and closing, messages shown, any time the shelf's UI stopped
+    responding for more than 5 seconds, and any time its drawing stalled and was restarted.
   - `error.log` has the details of any error LaunchToaster recovered from.
   - Neither leaves your PC.

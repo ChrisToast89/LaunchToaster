@@ -122,6 +122,14 @@ static class RenderMode
                 foreach (var sub in (Opt("--sub") ?? "").Split('/', StringSplitOptions.RemoveEmptyEntries)) panel.OpenSubFolderByName(sub);
                 if (Opt("--sort") is string sortArg && Enum.TryParse<FolderSortKey>(sortArg.Split('-')[0], true, out var sortKey))
                     panel.SortSubFolder(new FolderSort(sortKey, sortArg.EndsWith("-desc", StringComparison.OrdinalIgnoreCase)));
+                // --hover search|pin|menu draws that column button as it looks under the cursor.
+                if (Opt("--hover") is string hover)
+                {
+                    var b = hover switch { "search" => panel.ColumnSearchButton, "pin" or "mode" => panel.ColumnModeButton, _ => panel.ColumnMenuButton };
+                    panel.SetChromeShown(true);
+                    b.ApplyTemplate();
+                    (b.Template.FindName("Tint", b) as Border)?.SetResourceReference(Border.BackgroundProperty, "HoverBg");
+                }
                 content = panel;
                 if (panel.ColumnLayout)
                 {

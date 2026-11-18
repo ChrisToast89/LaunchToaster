@@ -1145,7 +1145,7 @@ public partial class ShelfPanel : UserControl
         SetChromeShown(!ChromeOnHover || ChromeHeld());
     }
 
-    void SetChromeShown(bool shown)
+    internal void SetChromeShown(bool shown)
     {
         _chromeShown = shown;
         // Hidden, not collapsed: the column keeps its place instead of jumping when they appear.

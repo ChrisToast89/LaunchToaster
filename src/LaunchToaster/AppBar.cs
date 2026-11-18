@@ -88,6 +88,7 @@ sealed class AppBar : IDisposable
                     break;
                 case ABN_FULLSCREENAPP:
                     bool full = lParam != IntPtr.Zero;
+                    Diagnostics.Log(full ? "A fullscreen app opened on this monitor." : "The fullscreen app closed.");
                     SetWindowPos(_hwnd, full ? HWND_NOTOPMOST : HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
                     FullscreenChanged?.Invoke(full);
                     break;

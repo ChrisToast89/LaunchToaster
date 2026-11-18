@@ -67,12 +67,14 @@ static class Diagnostics
             }
         }) { IsBackground = true, Name = "UiWatchdog" };
         _watchdog.Start();
+        RenderWatchdog.Start(ui);
     }
 
     public static void Stop(string why)
     {
         _stopping = true;
         _snapshots?.Dispose();
+        RenderWatchdog.Stop();
         Log($"Exiting ({why}). {Snapshot()}");
     }
 
@@ -85,7 +87,7 @@ static class Diagnostics
             p.Refresh();
             uint gdi = Native.GetGuiResources(p.Handle, 0), user = Native.GetGuiResources(p.Handle, 1);
             return $"Memory {p.PrivateMemorySize64 / 1048576} MB (working set {p.WorkingSet64 / 1048576} MB), handles {p.HandleCount}, " +
-                   $"GDI {gdi}, USER {user}, threads {p.Threads.Count}, icons cached {IconLoader.CachedCount}, up {DateTime.Now - p.StartTime:d\\.hh\\:mm}.";
+                   $"GDI {gdi}, USER {user}, threads {p.Threads.Count}, icons cached {IconLoader.CachedCount}, render restarts {RenderWatchdog.Restarts}, up {DateTime.Now - p.StartTime:d\\.hh\\:mm}.";
         }
         catch (Exception ex) { return $"(snapshot failed: {ex.Message})"; }
     }

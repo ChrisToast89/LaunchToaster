@@ -1,7 +1,7 @@
 <Project>
   <!-- One version for every project. tools/publish.ps1 and the installer read it from here. -->
   <PropertyGroup>
-    <Version>0.8.0</Version>
+    <Version>0.8.1</Version>
     <Product>LaunchToaster</Product>
     <Company>LaunchToaster</Company>
     <Copyright>Copyright © 2026 LaunchToaster contributors</Copyright>

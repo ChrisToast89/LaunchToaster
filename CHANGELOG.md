@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1
+
+- **Fixed: the shelf could freeze after a fullscreen video or game.** While a fullscreen app owns the screen, Windows can report frames as not shown, and WPF could then stop redrawing the shelf for good. The shelf still took clicks but never updated, so it looked frozen. LaunchToaster now checks every second for drawing work stuck in the queue and restarts the drawing when it finds some, usually within 2 seconds.
+- `diagnostics.log` now notes fullscreen apps opening and closing, and each time drawing had to be restarted.
+- **Fixed: the hovered search, pin or ⋯ button could vanish on a bright wallpaper.** Hovering replaced the button's backing with a faint tint. The tint now lightens the backing instead, so the button stays readable on any background.
+
 ## 0.8.0
 
 - **A Desktop group replaces Unsorted.** It shows everything on your desktop, live, including the shared Public desktop: shortcuts, documents, images and folders. Desktop folders open in the flyout like sub-folders ("Desktop › Projects").

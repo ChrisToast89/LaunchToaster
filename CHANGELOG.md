@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.4
+
+- **Fixed: the shelf could stay drawn over a fullscreen app.** When a fullscreen app opened, the shelf only dropped "always on top", which still left it above every ordinary window, the fullscreen one included. Browsers hid that by bringing their own window back to the front; other apps didn't. The shelf now steps behind the fullscreen window, and an open group closes. Its strip of screen stays reserved the whole time, so maximized and snapped windows still stop at its edge, and it's back on top as soon as the fullscreen app closes or you switch away from it.
+
 ## 0.8.3
 
 - **This PC in the Desktop group.** Windows' system desktop icons that you have turned on (This PC, Recycle Bin, Network, Control Panel, your user folder) now head the Desktop group with their Windows icons, so hiding the desktop's icons doesn't lose them. Click to open, as from the desktop. Right-click to pin one to the shelf, or to empty the Recycle Bin (Windows asks first). Choose which ones in Windows: Settings > Personalization > Themes > Desktop icon settings.

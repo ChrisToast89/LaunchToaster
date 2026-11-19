@@ -60,7 +60,27 @@ sealed class AppBar : IDisposable
         SHAppBarMessage(ABM_SETPOS, ref abd);
 
         var r = abd.rc;
-        SetWindowPos(_hwnd, HWND_TOPMOST, r.Left, r.Top, r.Width, r.Height, SWP_NOACTIVATE);
+        // While a fullscreen app is open the bar stays tucked behind it; re-docking only moves it.
+        SetWindowPos(_hwnd, HWND_TOPMOST, r.Left, r.Top, r.Width, r.Height, SWP_NOACTIVATE | (_fullscreenOpen ? SWP_NOZORDER : 0));
+    }
+
+    bool _fullscreenOpen;
+
+    /// <summary>True while Windows reports a fullscreen app (a game, a video) on the bar's monitor.</summary>
+    public bool FullscreenAppOpen => _fullscreenOpen;
+
+    /// <summary>
+    /// Steps out of "always on top" and goes to the bottom of the window stack, behind the
+    /// fullscreen window. Dropping topmost alone (HWND_NOTOPMOST) puts the bar at the top of the
+    /// ordinary windows, so still over a fullscreen window that isn't topmost itself; browsers got
+    /// away with that only because they re-raise their own window. The fullscreen window covers
+    /// the monitor, so nothing is lost down there, and the shell's "closed" notice (which also comes
+    /// when you switch to another app) brings the bar back on top.
+    /// </summary>
+    void TuckBehindFullscreen()
+    {
+        SetWindowPos(_hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        SetWindowPos(_hwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     }
 
     /// <summary>After Explorer restarts our registration is gone; forget it so Dock registers afresh.</summary>
@@ -89,7 +109,9 @@ sealed class AppBar : IDisposable
                 case ABN_FULLSCREENAPP:
                     bool full = lParam != IntPtr.Zero;
                     Diagnostics.Log(full ? "A fullscreen app opened on this monitor." : "The fullscreen app closed.");
-                    SetWindowPos(_hwnd, full ? HWND_NOTOPMOST : HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+                    _fullscreenOpen = full;
+                    if (full) TuckBehindFullscreen();
+                    else SetWindowPos(_hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
                     FullscreenChanged?.Invoke(full);
                     break;
             }

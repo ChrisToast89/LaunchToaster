@@ -114,6 +114,8 @@ public partial class MainWindow : Window
         MakeToolWindow(_hwnd);
         HwndSource.FromHwnd(_hwnd).AddHook(WndProc);
         _appBar = new AppBar(_hwnd);
+        // An open flyout is a window of its own; don't leave it floating over a fullscreen app.
+        _appBar.FullscreenChanged += full => { if (full) Panel.CloseFlyout(); };
         ApplyHotKey();
         ApplyMode();
     }

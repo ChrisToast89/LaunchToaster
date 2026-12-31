@@ -1,0 +1,11 @@
+name: Idea
+description: Suggest something new or a change
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like LaunchToaster to do?
+      description: The problem it solves for you helps more than a specific design.
+    validations:
+      required: true

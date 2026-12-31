@@ -187,7 +187,7 @@ pixel).
 | `--sort name\|size\|type\|date[-desc]` | Sort the open sub-folder |
 | `--search <text>` | Show search results |
 | `--icon-pack <folder>` | Use an icon pack |
-| `--window settings\|import\|welcome\|appicon` | Render a window instead of the shelf (`appicon` needs `--app "<name>"`; `import` takes `--scan`; `settings` takes `--library-label <text>` to hide your real path) |
+| `--window settings\|import\|welcome\|appicon\|startapps` | Render a window instead of the shelf (`appicon` needs `--app "<name>"`; `import` takes `--scan`; `settings` takes `--library-label <text>` to hide your real path; `startapps`, the Add from Start list, takes `--apps "Name,Name"` to show only those apps) |
 
 Render errors go to `%TEMP%\launchtoaster-render-error.txt`. `tools\screenshots.ps1` uses these
 options to rebuild the screenshots in this documentation.

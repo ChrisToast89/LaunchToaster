@@ -438,6 +438,7 @@ public partial class MainWindow : Window
         if (HotKeyProblem != null) menu.Items.Add(Item(HotKeyProblem, () => ShowSettings()));
 
         menu.Items.Add(new Separator());
+        menu.Items.Add(Item("Add from Start…", () => Panel.AddFromStart()));
         menu.Items.Add(Item("Add app to shelf…", Panel.AddAppToShelf));
         menu.Items.Add(Item("New group…", Panel.NewSection));
         menu.Items.Add(Item("Import apps…", () => ShowImport(null)));

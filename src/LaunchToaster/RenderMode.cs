@@ -111,6 +111,26 @@ static class RenderMode
                 content = Detach(picker!);
                 break;
             }
+            case "startapps":
+            {
+                // "Add from Start…". --apps "Calculator,Clock" limits the list to those (for screenshots).
+                var only = (Opt("--apps") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                var task = StartAppPicker.LoadAsync();
+                Wait(task);
+                var apps = task.Result.Where(a => only.Length == 0 || only.Contains(a.Name, StringComparer.OrdinalIgnoreCase)).ToList();
+                foreach (var a in apps.Take(30)) a.LoadIconNow();
+                Window? picker = null;
+                StartAppPicker.Ask(null, apps, new[] { "The shelf (pinned)", "Media" }, 1, show: w =>
+                {
+                    picker = w;
+                    w.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
+                    var list = FindChild<ListBox>((DependencyObject)w.Content);
+                    if (list != null && list.Items.Count > 1) { list.SelectedItems.Add(list.Items[0]); list.SelectedItems.Add(list.Items[1]); }
+                    return null;
+                });
+                content = Detach(picker!);
+                break;
+            }
             case "import":
             case "welcome":
             {
@@ -194,6 +214,13 @@ static class RenderMode
         e.Arrange(new Rect(0, 0, w, h));
         e.UpdateLayout();
         Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+    }
+
+    static T? FindChild<T>(DependencyObject parent) where T : DependencyObject
+    {
+        foreach (var child in LogicalTreeHelper.GetChildren(parent).OfType<DependencyObject>())
+            if (child is T t || FindChild<T>(child) is T t2 && (t = t2) != null) return t;
+        return null;
     }
 
     static UIElement Detach(Window win)

@@ -339,7 +339,16 @@ public static class Organizer
 /// <summary>Lists apps in the shell's Apps folder that have no shortcut file (Store apps, Settings, etc.).</summary>
 public static class AppsFolder
 {
-    public static List<(string Name, string Aumid)> Enumerate()
+    // Apps backed by a real file have an ID with a backslash (or a KNOWNFOLDERID prefix);
+    // the import picks those up from the Start menu folders instead.
+    public static List<(string Name, string Aumid)> Enumerate() =>
+        EnumerateAll().Where(a => !a.Id.Contains('\\') && !a.Id.Contains("://")).ToList();
+
+    /// <summary>
+    /// Everything in Start's "All apps" list: each app's name and its ID in the Apps folder.
+    /// <c>shell:AppsFolder\{ID}</c> launches it. Needs an STA thread.
+    /// </summary>
+    public static List<(string Name, string Id)> EnumerateAll()
     {
         var list = new List<(string, string)>();
         var type = Type.GetTypeFromProgID("Shell.Application");
@@ -351,10 +360,7 @@ public static class AppsFolder
         {
             string name = item.Name;
             string path = item.Path;
-            // Apps backed by a real file have a path with a backslash (or a KNOWNFOLDERID prefix);
-            // those were already picked up from the Start menu folders.
-            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(path) || path.Contains('\\') || path.Contains("://"))
-                continue;
+            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(path)) continue;
             list.Add((name, path));
         }
         return list;

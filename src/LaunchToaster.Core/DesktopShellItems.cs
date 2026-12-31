@@ -29,14 +29,17 @@ public static class DesktopShellItems
 
     public static string PathOf(string clsid) => "::" + clsid;
 
-    public static string NameOf(string clsid) => clsid.ToUpperInvariant() switch
+    public static string NameOf(string clsid) => KnownName(clsid) ?? "Windows item";
+
+    /// <summary>The name of one of the system desktop icons; null for any other CLSID.</summary>
+    public static string? KnownName(string clsid) => clsid.ToUpperInvariant() switch
     {
         ThisPc => "This PC",
         RecycleBin => "Recycle Bin",
         Network => "Network",
         ControlPanel => "Control Panel",
         UserFiles => Environment.UserName,
-        _ => "Windows item",
+        _ => null,
     };
 
     /// <summary>The system icons turned on for the desktop, as shelf items.</summary>

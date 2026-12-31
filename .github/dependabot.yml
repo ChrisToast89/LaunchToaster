@@ -1,0 +1,11 @@
+# Keeps the pinned GitHub Actions and the NuGet test packages current. Updates arrive as pull requests.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: monthly

@@ -40,12 +40,16 @@ static class Installer
             var source = Path.GetFullPath(AppContext.BaseDirectory);
             var exe = Path.Combine(target, AppName + ".exe");
             log.AppendLine($"From {source}\nTo   {target}");
+            bool inPlace = string.Equals(source.TrimEnd('\\'), target.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+            // Uninstall removes the whole folder, so it must be one of ours: new, empty, or an earlier install.
+            // Checked before anything changes, including closing a running shelf.
+            if (!inPlace && UnsafeFolder(target) is { } why) throw new InvalidOperationException(why);
 
             // A running copy (under this name or the old one) would lock its files.
             App.RequestRunningInstanceExit();
             App.RequestRunningInstanceExit(oldName: true);
 
-            if (!string.Equals(source.TrimEnd('\\'), target.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+            if (!inPlace)
             {
                 Directory.CreateDirectory(target);
                 int copied = CopyTree(source, target);
@@ -115,8 +119,9 @@ static class Installer
             using (var run = Registry.CurrentUser.OpenSubKey(RunKey, writable: true))
                 if (run?.GetValue(AppName) != null) run.DeleteValue(AppName);
 
-            // This exe is running from the folder, so the folder is removed just after we exit.
-            if (File.Exists(Path.Combine(folder, "install.json")))
+            // This exe is running from the folder, so the folder is removed just after we exit. Only a
+            // folder --install made (it has install.json) and never a drive root or a personal folder.
+            if (File.Exists(Path.Combine(folder, "install.json")) && !IsProtected(folder))
                 Process.Start(new ProcessStartInfo("cmd.exe", $"/c timeout /t 2 /nobreak >nul & rmdir /s /q \"{folder}\"")
                 {
                     CreateNoWindow = true,
@@ -130,6 +135,36 @@ static class Installer
             if (!quiet) System.Windows.MessageBox.Show($"Uninstall failed:\n\n{ex.Message}", AppName);
             return 1;
         }
+    }
+
+    /// <summary>Why a folder can't be installed into (it holds other files, or is a drive root or a personal folder); null if it can.</summary>
+    static string? UnsafeFolder(string target)
+    {
+        if (IsProtected(target))
+            return $"{target} is a drive or a Windows folder. Choose a folder of its own, like {DefaultFolder}.";
+        if (Directory.Exists(target) && !File.Exists(Path.Combine(target, "install.json"))
+            && Directory.EnumerateFileSystemEntries(target).Any())
+            return $"{target} already has other files in it, and uninstalling would remove them. Choose a new or empty folder.";
+        return null;
+    }
+
+    /// <summary>Drive roots and the folders Windows keeps for you and itself: never install into or remove these.</summary>
+    static bool IsProtected(string folder)
+    {
+        var full = Path.GetFullPath(folder).TrimEnd('\\');
+        if (Path.GetPathRoot(full)?.TrimEnd('\\').Equals(full, StringComparison.OrdinalIgnoreCase) == true) return true;
+        var special = new[]
+        {
+            Environment.SpecialFolder.UserProfile, Environment.SpecialFolder.Desktop, Environment.SpecialFolder.DesktopDirectory,
+            Environment.SpecialFolder.MyDocuments, Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolder.ApplicationData,
+            Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86, Environment.SpecialFolder.Windows,
+            Environment.SpecialFolder.System, Environment.SpecialFolder.MyPictures, Environment.SpecialFolder.MyMusic,
+            Environment.SpecialFolder.MyVideos, Environment.SpecialFolder.Programs, Environment.SpecialFolder.StartMenu,
+        };
+        var downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+        return special.Select(Environment.GetFolderPath).Append(downloads).Append(Path.GetDirectoryName(DefaultFolder)!)
+            .Where(p => !string.IsNullOrEmpty(p))
+            .Any(p => p.TrimEnd('\\').Equals(full, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>Copies a published build, retrying briefly on files still locked by an exiting copy.</summary>

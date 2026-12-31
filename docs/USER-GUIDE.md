@@ -58,10 +58,19 @@ To run the import again later, use ⋯ > Import apps…, or Settings > Library >
 
 Other ways to add an app:
 
+- **⋯ > Add from Start…** lists every app in your Start menu, Store apps included. Type to find
+  one, pick one or several (Ctrl-click or Shift-click), choose the shelf or a group, and click
+  **Add**. A group's right-click menu has **Add apps from Start…**, which adds straight to it. The
+  tray icon has it too.
 - Drop a program, shortcut, file or folder onto a group tile or into an open group.
 - Drop it onto the column to pin it.
+- Drag apps out of the Apps folder: press Win+R, type `shell:AppsFolder` and press Enter, then drag
+  any app onto the shelf. (Start's own menu covers the shelf while it's open, so you can't drag
+  straight from Start. Add from Start… does the same job.)
 - Use ⋯ > **Add app to shelf…** to pick a program.
 - Right-click an app > **Add to shelf (pin)**. It stays in its group too.
+
+![Add apps from Start, with Calculator and Camera picked and the Media group chosen](screenshots/add-from-start.png)
 
 ## Opening groups and launching apps
 
@@ -239,7 +248,7 @@ Right-click LaunchToaster's tray icon for a launcher menu:
 
 - your pinned apps,
 - every group as a submenu of its apps, with their icons,
-- **Show shelf**, **Search…** and **Add app to shelf…**,
+- **Show shelf**, **Search…**, **Add from Start…** and **Add app to shelf…**,
 - **Options**: docked or summoned, screen edge, Import apps…, Open library folder, Hide/Show desktop
   icons, Settings…,
 - **Restart LaunchToaster**: closes and reopens it, handy if the shelf ever stops responding,
@@ -286,6 +295,8 @@ work in the Column layout only. In Panel, a sub-folder opens in Explorer.
   `diagnostics.log` (below): it records when the shelf stopped answering and what it was using at
   the time. A shelf that stops redrawing after a fullscreen game or video now recovers by itself
   within a couple of seconds, and the log notes it.
+- **Something won't drop onto the shelf:** the shelf notes what a turned-down drag offered in
+  `diagnostics.log`. Mention that line if you report it.
 - **Hiding the Windows desktop icons does nothing:** if Explorer doesn't make the change,
   LaunchToaster tells you. Use right-click the desktop > View > Show desktop icons instead.
 - **Logs:** Settings > *Settings and logs folder* opens `%APPDATA%\LaunchToaster`:

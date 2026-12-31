@@ -7,9 +7,13 @@
 #   - groups named Internet and Office (any apps)
 #   - Office\Scratch: a real sub-folder with a few documents
 #   - Office\Screens.lnk: a shortcut to a folder of images (for the sub-folder list)
+#   - an app named Firefox (for the per-app icon picker)
+# -Desktop is a stand-in desktop folder for the Desktop group picture (a few files and folders);
+# without it that picture is skipped. Your real desktop is never shown.
 # Icons come from the apps installed on the machine that runs this.
 param(
     [Parameter(Mandatory)] [string]$Library,
+    [string]$Desktop,
     [string]$Exe
 )
 $ErrorActionPreference = 'Stop'
@@ -37,4 +41,9 @@ Shot 'subfolder.png'        @('--theme', 'windows', '--backdrop', $wall, '--shel
 Shot 'subfolder-scratch.png' @('--theme', 'light', '--backdrop', $wall, '--shelf-icon', '40', '--open', 'Office', '--sub', 'Scratch', '--sort', 'size-desc', '--width', '520', '--height', '1000')
 Shot 'search.png'           @('--theme', 'windows', '--backdrop', $wall, '--shelf-icon', '40', '--search', 'libre', '--width', '520', '--height', '1000')
 Shot 'settings.png'         @('--window', 'settings', '--theme', 'dark', '--library-label', 'C:\Users\you\Documents\LaunchToaster Library', '--width', '460', '--height', '1000')
+# Needs an app whose shortcut points at its program (so "From the app" has icons) and an icon pack.
 Shot 'app-icon-picker.png'  @('--window', 'appicon', '--app', 'Firefox', '--theme', 'dark', '--width', '640', '--height', '560')
+Shot 'add-from-start.png'   @('--window', 'startapps', '--theme', 'dark', '--apps', '"Calculator,Camera,Clock,File Explorer,Media Player,Microsoft Store,Notepad,Paint,Photos,Settings,Snipping Tool"', '--width', '440', '--height', '600')
+if ($Desktop) {
+    Shot 'desktop-group.png' @('--theme', 'windows', '--backdrop', $wall, '--shelf-icon', '40', '--desktop', "`"$Desktop`"", '--open', 'Desktop', '--width', '520', '--height', '1000')
+}

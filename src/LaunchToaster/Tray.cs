@@ -105,6 +105,7 @@ sealed class Tray : IDisposable
 
         strip.Items.Add(Item("Show shelf", () => _main.ShowPanel()));
         strip.Items.Add(Item("Search…", () => { _main.ShowPanel(); _main.Panel.FocusSearch(); }));
+        strip.Items.Add(Item("Add from Start…", () => { _main.ShowPanel(); _main.Panel.AddFromStart(); }));
         strip.Items.Add(Item("Add app to shelf…", () => _main.Panel.AddAppToShelf()));
 
         var options = new ToolStripMenuItem("Options");

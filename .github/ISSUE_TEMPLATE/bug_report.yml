@@ -1,0 +1,34 @@
+name: Bug report
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: LaunchToaster version
+      description: Shown at the bottom of ⋯ > Settings.
+      placeholder: "0.9.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Settings > System > About, for example "Windows 11 24H2".
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Diagnostics log (optional)
+      description: >
+        From %APPDATA%\LaunchToaster\diagnostics.log. It lists app and folder names from your PC,
+        so remove anything you'd rather not share.
+      render: text

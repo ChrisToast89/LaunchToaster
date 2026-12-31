@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0
+
+- **Add from Start.** ⋯ > Add from Start… (also in the tray menu, and as Add apps from Start… on a group's right-click menu) lists every app in your Start menu, Store apps included, with their icons. Type to filter, pick one or several, and add them to the shelf or any group. Start's own menu covers the shelf while it's open, so this replaces dragging from Start.
+- **Apps dragged from the Apps folder now drop.** Apps dragged out of `shell:AppsFolder` (and other shell items with no file behind them, like Store apps and This PC) used to be turned down, because the shelf only took files. They now become shortcuts, as on the desktop. A drag the shelf still turns down is noted in `diagnostics.log` with what it offered.
+- **Safer self-install.** `--install` now refuses a folder that already holds other files, a drive root or a personal folder, because `--uninstall` removes the install folder. `--uninstall` also never removes such a folder. `tools\install.ps1` updates the copy already installed, or installs to `%LOCALAPPDATA%\Programs\LaunchToaster`.
+- **Ready for a public repository:** security policy, contributing guide, issue templates, Dependabot, pinned GitHub Actions with read-only CI permissions, and new documentation screenshots made from a demo library.
+
 ## 0.8.4
 
 - **Fixed: the shelf could stay drawn over a fullscreen app.** When a fullscreen app opened, the shelf only dropped "always on top", which still left it above every ordinary window, the fullscreen one included. Browsers hid that by bringing their own window back to the front; other apps didn't. The shelf now steps behind the fullscreen window, and an open group closes. Its strip of screen stays reserved the whole time, so maximized and snapped windows still stop at its edge, and it's back on top as soon as the fullscreen app closes or you switch away from it.
@@ -121,7 +128,7 @@ The release content (not published on its own).
 ## 0.6.0
 
 - **Renamed to LaunchToaster** (formerly EdgeShelf). On first start, settings, launch history and logs are copied from `%APPDATA%\EdgeShelf` to `%APPDATA%\LaunchToaster`. The old folder is kept as a backup. A library still at `Documents\EdgeShelf Library` is renamed to `Documents\LaunchToaster Library`.
-- **Self-installer.** `LaunchToaster.exe --install <folder>` copies the app, adds a Start menu entry, and registers it under Settings > Apps with an Uninstall button. Use `--uninstall` to remove it; your library and settings are kept. `tools\install.ps1` builds the app and installs it in `D:\Apps\LaunchToaster`.
+- **Self-installer.** `LaunchToaster.exe --install <folder>` copies the app, adds a Start menu entry, and registers it under Settings > Apps with an Uninstall button. Use `--uninstall` to remove it; your library and settings are kept. `tools\install.ps1` builds the app and installs it.
 - **Tray launcher.** Right-click the tray icon for your pinned apps and every group, each a submenu of its apps with their icons. The options are under "Options".
 - **Icon sizes from 16 to 64 px, set separately:**
   - **Shelf icons**: the pinned apps and group icons in the column.

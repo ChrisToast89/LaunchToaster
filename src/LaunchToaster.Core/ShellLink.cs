@@ -44,6 +44,20 @@ public static class ShellLink
         }
     }
 
+    /// <summary>The name the shell shows for an item given by parsing name (an app's name in Start, "This PC"). Null when it can't tell.</summary>
+    public static string? DisplayNameOf(string parsingName)
+    {
+        if (SHParseDisplayName(parsingName, IntPtr.Zero, out var pidl, 0, out _) != 0) return null;
+        try
+        {
+            if (SHGetNameFromIDList(pidl, SIGDN_NORMALDISPLAY, out var name) != 0 || name == IntPtr.Zero) return null;
+            var text = Marshal.PtrToStringUni(name);
+            Marshal.FreeCoTaskMem(name);
+            return string.IsNullOrWhiteSpace(text) ? null : text;
+        }
+        finally { Marshal.FreeCoTaskMem(pidl); }
+    }
+
     /// <summary>Returns the target path and arguments of a .lnk, or the URL of a .url file. Empty when unknown.</summary>
     public static (string Target, string Arguments) ReadTarget(string path)
     {
@@ -207,6 +221,7 @@ public static class ShellLink
     }
 
     const uint SIGDN_PARENTRELATIVEPARSING = 0x80018001;
+    const uint SIGDN_NORMALDISPLAY = 0;
 
     [DllImport("shell32.dll")]
     static extern int SHGetNameFromIDList(IntPtr pidl, uint sigdnName, out IntPtr ppszName);

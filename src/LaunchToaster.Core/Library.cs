@@ -239,14 +239,18 @@ public static class Library
 
     /// <summary>
     /// Adds a dropped file or folder to a section: shortcuts are copied as-is, anything else
-    /// (an .exe, a document, a folder) gets a new shortcut pointing at it.
+    /// (an .exe, a document, a folder) gets a new shortcut pointing at it. Apps from Start
+    /// (<c>shell:AppsFolder\{app ID}</c>) and system items (<c>::{CLSID}</c>) get a shortcut to the
+    /// shell item.
     /// </summary>
     public static string AddToSection(string sectionDir, string source)
     {
-        if (DesktopShellItems.IsShellPath(source))
+        if (DesktopShellItems.IsShellPath(source) || source.StartsWith("shell:", StringComparison.OrdinalIgnoreCase))
         {
-            // This PC and the like: a shortcut to the shell item itself, as Windows makes when you drag one.
-            var shellLink = UniquePath(sectionDir, SafeFileName(DesktopShellItems.NameOf(source[2..])) + ".lnk");
+            // A shortcut to the shell item itself, as Windows makes when you drag one to the desktop.
+            var itemName = (DesktopShellItems.IsShellPath(source) ? DesktopShellItems.KnownName(source[2..]) : null)
+                       ?? ShellLink.DisplayNameOf(source) ?? "App";
+            var shellLink = UniquePath(sectionDir, SafeFileName(itemName) + ".lnk");
             ShellLink.CreateFromParsingName(shellLink, source);
             return shellLink;
         }

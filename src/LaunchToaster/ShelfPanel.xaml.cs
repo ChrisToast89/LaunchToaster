@@ -1311,10 +1311,10 @@ public partial class ShelfPanel : UserControl
             }
             return;
         }
-        if (!folder.IsVirtual && (e.Data.GetDataPresent(ItemFormat) || e.Data.GetDataPresent(DataFormats.FileDrop)))
+        if (!folder.IsVirtual && (e.Data.GetDataPresent(ItemFormat) || HasDroppedApps(e.Data)))
         {
             folder.IsDropTarget = true;
-            e.Effects = DragDropEffects.Copy;
+            e.Effects = AcceptEffect(e);
         }
     }
 
@@ -1339,7 +1339,7 @@ public partial class ShelfPanel : UserControl
                         .Where(n => !n.Equals(Path.GetFileName(path), StringComparison.OrdinalIgnoreCase)).ToList());
                 AppendToOrder(folder, Path.GetFileName(dest));
             }
-            else if (e.Data.GetData(DataFormats.FileDrop) is string[] files)
+            else if (DroppedApps(e.Data) is { Length: > 0 } files)
             {
                 foreach (var f in files) AppendToOrder(folder, Path.GetFileName(Library.AddToSection(folder.Path, f)));
             }
@@ -1937,9 +1937,10 @@ public partial class ShelfPanel : UserControl
             return;
         }
 
-        bool files = e.Data.GetDataPresent(ItemFormat) || e.Data.GetDataPresent(DataFormats.FileDrop);
+        bool files = e.Data.GetDataPresent(ItemFormat) || HasDroppedApps(e.Data);
+        if (!files) NoteUnknownDrag(e.Data);
         if (!files || section.IsVirtual) return;
-        e.Effects = DragDropEffects.Copy;
+        e.Effects = AcceptEffect(e);
         section.IsDropTarget = true;
         var (anchor, side) = DropPosition(e);
         if (anchor != null && anchor.Section == section) anchor.Marker = side;
@@ -1962,10 +1963,10 @@ public partial class ShelfPanel : UserControl
         else if (y > Scroller.ActualHeight - zone) Scroller.ScrollToVerticalOffset(Scroller.VerticalOffset + (y - (Scroller.ActualHeight - zone)) / 2);
 
         if (e.Handled || !IsHomeView) return;
-        if (e.Data.GetDataPresent(ItemFormat) || e.Data.GetDataPresent(DataFormats.FileDrop))
+        if (e.Data.GetDataPresent(ItemFormat) || HasDroppedApps(e.Data))
         {
             ClearDropMarkers();
-            e.Effects = DragDropEffects.Copy;
+            e.Effects = AcceptEffect(e);
             e.Handled = true;
         }
     }
@@ -1979,8 +1980,51 @@ public partial class ShelfPanel : UserControl
         e.Handled = true;
         ClearDropMarkers();
         var paths = e.Data.GetData(ItemFormat) is string p ? new[] { p }
-            : e.Data.GetData(DataFormats.FileDrop) as string[] ?? Array.Empty<string>();
+            : DroppedApps(e.Data);
         PinPaths(paths);
+    }
+
+    /// <summary>
+    /// Something from outside LaunchToaster that can be added: files from Explorer or the desktop,
+    /// or apps from the Apps folder (shell:AppsFolder), which arrive as shell items with no file.
+    /// </summary>
+    static bool HasDroppedApps(IDataObject data)
+    {
+        try { return data.GetDataPresent(DataFormats.FileDrop) || data.GetDataPresent(ShellDrop.IdListFormat); }
+        catch (Exception) { return false; }
+    }
+
+    /// <summary>The paths of what's being dropped, in the forms <see cref="Library.AddToSection"/> takes.</summary>
+    static string[] DroppedApps(IDataObject data)
+    {
+        try
+        {
+            if (data.GetData(DataFormats.FileDrop) is string[] { Length: > 0 } files) return files;
+            if (data.GetData(ShellDrop.IdListFormat) is MemoryStream ids) return ShellDrop.Paths(ids.ToArray()).ToArray();
+        }
+        catch (Exception ex) { Diagnostics.Log("Drop: couldn't read what was dropped: " + ex.Message); }
+        return Array.Empty<string>();
+    }
+
+    /// <summary>Copy when the source allows it; some (like the Apps folder) only offer a link.</summary>
+    static DragDropEffects AcceptEffect(DragEventArgs e) =>
+        e.AllowedEffects.HasFlag(DragDropEffects.Copy) ? DragDropEffects.Copy
+        : e.AllowedEffects.HasFlag(DragDropEffects.Link) ? DragDropEffects.Link
+        : DragDropEffects.None;
+
+    string _lastUnknownDrag = "";
+
+    /// <summary>Logs the formats of a drag the shelf turned down (once per kind), so a source that doesn't work can be looked into.</summary>
+    void NoteUnknownDrag(IDataObject data)
+    {
+        try
+        {
+            var formats = string.Join(", ", data.GetFormats(false));
+            if (formats == _lastUnknownDrag) return;
+            _lastUnknownDrag = formats;
+            Diagnostics.Log("Drop: turned down a drag offering " + (formats.Length == 0 ? "nothing" : formats));
+        }
+        catch (Exception) { }
     }
 
     SectionVM? PinnedSection => _sections.FirstOrDefault(s => s.IsPinned);
@@ -1989,6 +2033,11 @@ public partial class ShelfPanel : UserControl
     bool IsPinnedAlready(string path)
     {
         if (PinnedSection is not { } pinned) return false;
+        if (path.StartsWith(ShellDrop.AppsFolderPrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            var appId = path[ShellDrop.AppsFolderPrefix.Length..];
+            return pinned.Items.Any(i => string.Equals(ShellLink.ReadAppId(i.Path), appId, StringComparison.OrdinalIgnoreCase));
+        }
         var name = Path.GetFileName(path);
         var target = ShellLink.ReadTarget(path).Target;
         return pinned.Items.Any(i => i.FileName.Equals(name, StringComparison.OrdinalIgnoreCase)
@@ -2032,6 +2081,43 @@ public partial class ShelfPanel : UserControl
         try { ok = dlg.ShowDialog(Window.GetWindow(this)) == true; }
         finally { DialogOpen?.Invoke(false); }
         if (ok) PinPaths(dlg.FileNames);
+    }
+
+    /// <summary>
+    /// "Add from Start…": pick apps from Start's list, Store apps included, and put them on the
+    /// shelf or in a group. Start covers the shelf while it's open, so this stands in for dragging.
+    /// </summary>
+    public async void AddFromStart(SectionVM? into = null)
+    {
+        List<StartApp> apps;
+        try { apps = await StartAppPicker.LoadAsync(); }
+        catch (Exception ex) { Alert($"Couldn't read the apps in Start.\n\n{ex.Message}"); return; }
+        if (apps.Count == 0) { Alert("Windows didn't list any apps in Start."); return; }
+
+        var groups = _sections.Where(s => !s.IsVirtual && !s.IsPinned && !s.IsDesktop).ToList();
+        var targets = new List<string> { "The shelf (pinned)" };
+        targets.AddRange(groups.Select(g => g.Name));
+        int initial = into != null && groups.IndexOf(into) is var i and >= 0 ? i + 1 : 0;
+
+        DialogOpen?.Invoke(true);
+        (List<StartApp> Apps, int Target)? picked;
+        try { picked = StartAppPicker.Ask(Window.GetWindow(this), apps, targets, initial); }
+        finally { DialogOpen?.Invoke(false); }
+        if (picked is not { Apps.Count: > 0 } p) return;
+
+        if (p.Target <= 0) { PinPaths(p.Apps.Select(a => a.Source)); return; }
+        var group = groups[p.Target - 1];
+        try
+        {
+            foreach (var app in p.Apps) AppendToOrder(group, Path.GetFileName(Library.AddToSection(group.Path, app.Source)));
+            SaveSettings();
+            Reload();
+        }
+        catch (Exception ex)
+        {
+            Alert($"Couldn't add that to {group.Name}.\n\n{ex.Message}");
+            Reload();
+        }
     }
 
     /// <summary>Takes an app off the shelf. If it isn't also in a group, it's kept in Unsorted rather than lost.</summary>
@@ -2098,7 +2184,7 @@ public partial class ShelfPanel : UserControl
                         _settings.SetItemOrder(fromSection.SettingsKey, fromSection.Items.Select(i => i.FileName).Where(n => !n.Equals(name, StringComparison.OrdinalIgnoreCase)).ToList());
                 }
             }
-            else if (e.Data.GetData(DataFormats.FileDrop) is string[] files)
+            else if (DroppedApps(e.Data) is { Length: > 0 } files)
             {
                 foreach (var f in files) added.Add(Path.GetFileName(Library.AddToSection(section.Path, f)));
             }
@@ -2238,6 +2324,7 @@ public partial class ShelfPanel : UserControl
             {
                 menu.Items.Add(new Separator());
                 menu.Items.Add(Item("New sub-folder…", () => NewSubFolder(s)));
+                if (!s.IsDesktop) menu.Items.Add(Item("Add apps from Start…", () => AddFromStart(s)));
                 menu.Items.Add(Item("Add a folder link…", () => AddFolderLink(s)));
             }
             if (s.IsDesktop)

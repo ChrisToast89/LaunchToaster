@@ -2,6 +2,10 @@
 
 A tidy, vertical app launcher for Windows 11 that sits on the edge of your screen.
 
+[![CI](https://github.com/ChrisToast89/LaunchToaster/actions/workflows/ci.yml/badge.svg)](https://github.com/ChrisToast89/LaunchToaster/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/ChrisToast89/LaunchToaster)](https://github.com/ChrisToast89/LaunchToaster/releases/latest)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 LaunchToaster keeps your apps in a single column of icons along the left or right edge. Your
 favorites are pinned at the top. Everything else lives in **groups**, one colored tile each, which
 open beside the column when you click them or rest the cursor on them. It doesn't replace the Start
@@ -9,9 +13,9 @@ menu or the taskbar. It gives your apps, links and working files a well-organize
 piling up on the desktop.
 
 <p>
-  <img src="docs/screenshots/column-windows.png" width="330" alt="LaunchToaster on the left edge in Windows accent colors, with the Office group open in a flyout">
-  <img src="docs/screenshots/subfolder.png" width="330" alt="A Screenshots folder link open inside the Office group, listed newest first">
-  <img src="docs/screenshots/column-dark.png" width="330" alt="LaunchToaster in the dark theme with the Internet group open">
+  <img src="docs/screenshots/column-windows.png" width="260" alt="LaunchToaster on the left edge in Windows accent colors, with the Office group open in a flyout">
+  <img src="docs/screenshots/column-dark.png" width="260" alt="LaunchToaster in the dark theme with the Internet group open">
+  <img src="docs/screenshots/desktop-group.png" width="260" alt="The Desktop group listing This PC, the Recycle Bin and the files on the desktop">
 </p>
 
 ## Features
@@ -35,14 +39,24 @@ piling up on the desktop.
   until you double-tap Ctrl or rest on the edge handle.
 - **Follows Windows.** It uses your accent color (like the Start menu) or light and dark themes,
   handles per-monitor scaling, and copes with Explorer restarts and fullscreen games.
+- **Add apps from Start.** Pick any app in your Start menu, Store apps included, from a searchable
+  list. Or drop programs, shortcuts, files and folders onto the shelf.
 - **One-step import** from your desktop, Start menu and Store apps, with a review before anything
   changes and an undo afterwards.
 - **Finds missing apps.** Shortcuts to uninstalled apps are dimmed and can be cleared in one go.
 - **Keyboard and screen-reader friendly. No animations, no network access, no telemetry.**
 
+## More pictures
+
+<p>
+  <img src="docs/screenshots/subfolder.png" width="260" alt="A Screenshots folder link open inside the Office group, listed newest first">
+  <img src="docs/screenshots/search.png" width="260" alt="Typing libre finds the four LibreOffice apps">
+  <img src="docs/screenshots/add-from-start.png" width="260" alt="Add apps from Start: a searchable list of Start menu apps, two picked, to be added to the Media group">
+</p>
+
 ## Install
 
-Download from the project's **Releases** page:
+Download from the [**Releases**](https://github.com/ChrisToast89/LaunchToaster/releases/latest) page:
 
 - **`LaunchToaster-<version>-setup.exe`** installs for your user only, so there's no admin prompt. It
   adds a Start menu entry and can start LaunchToaster when you sign in. Uninstall from Settings >
@@ -60,7 +74,7 @@ Choose **More info > Run anyway**. `SHA256SUMS.txt` on the release lets you chec
 
 1. Start LaunchToaster. The first time, it offers to **import your apps**. Review the suggested
    groups, then import. Desktop shortcuts are moved in, Start menu shortcuts copied, and **Undo last
-   import** puts everything back.
+   import** puts everything back. Add more any time with ⋯ > **Add from Start…**
 2. **Click a group** (or rest the cursor on it) to see its apps, then click one to launch it.
 3. **Start typing** to search; Enter launches the top match.
 4. **Right-click** anything for its options: change icons, sizes and layouts, add sub-folders, pin
@@ -74,6 +88,13 @@ Choose **More info > Run anyway**. `SHA256SUMS.txt` on the release lets you chec
 - **[Configuration reference](docs/CONFIGURATION.md)**: every setting, `settings.json`, file locations
   and command-line options.
 - **[Changelog](CHANGELOG.md)**: what changed in each version.
+
+## Status
+
+LaunchToaster is a hobby project by one person, used daily on Windows 11. It's free, with no
+paid tiers and no plans for any. Bug reports and ideas are welcome as
+[issues](https://github.com/ChrisToast89/LaunchToaster/issues); see [CONTRIBUTING.md](CONTRIBUTING.md).
+Please report security problems privately, as [SECURITY.md](SECURITY.md) explains.
 
 ## Privacy
 

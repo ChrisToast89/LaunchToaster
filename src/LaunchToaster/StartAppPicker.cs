@@ -28,6 +28,10 @@ public sealed class StartApp : Observable
     /// <summary><c>shell:AppsFolder\{ID}</c>: what <see cref="Library.AddToSection"/> makes a shortcut to.</summary>
     public string Source { get; }
 
+    bool _isPicked;
+    /// <summary>Ticked in the list. Kept apart from the list's selection, which a search clears.</summary>
+    public bool IsPicked { get => _isPicked; set => Set(ref _isPicked, value); }
+
     bool _iconRequested;
     ImageSource? _icon;
 
@@ -68,7 +72,8 @@ static class StartAppPicker
             try
             {
                 tcs.SetResult(AppsFolder.EnumerateAll()
-                    .Where(a => !Organizer.IsJunk(a.Name, null))
+                    // The ID stands in for the target: a desktop app's ID ends in its file path, a web link's is the URL.
+                    .Where(a => !Organizer.IsJunk(a.Name, a.Id))
                     .DistinctBy(a => a.Id, StringComparer.OrdinalIgnoreCase)
                     .OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase)
                     .Select(a => new StartApp(a.Name, a.Id))
@@ -83,10 +88,11 @@ static class StartAppPicker
 
     const string RowTemplate =
         "<DataTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'>" +
-        "<StackPanel Orientation='Horizontal' Margin='2,3'>" +
-        "<Image Source='{Binding Icon}' Width='24' Height='24' Margin='0,0,10,0'/>" +
+        "<CheckBox IsChecked='{Binding IsPicked, Mode=TwoWay}' Focusable='False' VerticalContentAlignment='Center' Margin='2,1'>" +
+        "<StackPanel Orientation='Horizontal'>" +
+        "<Image Source='{Binding Icon}' Width='24' Height='24' Margin='2,0,10,0'/>" +
         "<TextBlock Text='{Binding Name}' VerticalAlignment='Center' TextTrimming='CharacterEllipsis'/>" +
-        "</StackPanel></DataTemplate>";
+        "</StackPanel></CheckBox></DataTemplate>";
 
     /// <summary>
     /// Shows the list. Returns the apps picked and the index in <paramref name="targets"/> to add
@@ -101,7 +107,8 @@ static class StartAppPicker
         var list = new ListBox
         {
             ItemsSource = view,
-            SelectionMode = SelectionMode.Extended,
+            IsSynchronizedWithCurrentItem = false,
+            SelectionMode = SelectionMode.Single,   // just the keyboard cursor: what's added is what's ticked
             Height = 380,
             ItemTemplate = (DataTemplate)XamlReader.Parse(RowTemplate),
         };
@@ -132,7 +139,7 @@ static class StartAppPicker
         var panel = new StackPanel { Margin = new Thickness(16), Width = 400 };
         panel.Children.Add(new TextBlock
         {
-            Text = "Search the apps in your Start menu. Ctrl-click or Shift-click to pick several.",
+            Text = "Search the apps in your Start menu and tick the ones to add. Ticks stay when you search again.",
             TextWrapping = TextWrapping.Wrap,
         });
         panel.Children.Add(search);
@@ -153,24 +160,40 @@ static class StartAppPicker
         if (owner != null && owner.IsVisible) win.Owner = owner;
 
         search.TextChanged += (_, _) => view.Refresh();
-        // Down arrow from the search box moves into the list.
+        // Down arrow from the search box moves into the list (focus only: nothing gets ticked).
         search.PreviewKeyDown += (_, e) =>
         {
             if (e.Key != Key.Down || list.Items.Count == 0) return;
-            list.SelectedIndex = 0;
+            list.UpdateLayout();
             (list.ItemContainerGenerator.ContainerFromIndex(0) as ListBoxItem)?.Focus();
             e.Handled = true;
         };
-        list.SelectionChanged += (_, _) => add.IsEnabled = list.SelectedItems.Count > 0;
+        // Space ticks or unticks the row with the keyboard cursor.
+        list.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Space || (Keyboard.FocusedElement as ListBoxItem)?.DataContext is not StartApp app) return;
+            app.IsPicked = !app.IsPicked;
+            e.Handled = true;
+        };
+        void Count()
+        {
+            int n = apps.Count(a => a.IsPicked);
+            add.IsEnabled = n > 0;
+            add.Content = n > 1 ? $"Add {n}" : "Add";
+        }
+        foreach (var a in apps)
+            a.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(StartApp.IsPicked)) Count(); };
+        // Double-click adds that app (and anything already ticked).
         list.MouseDoubleClick += (_, e) =>
         {
-            if (list.SelectedItems.Count > 0 && e.OriginalSource is DependencyObject d && ItemsControl.ContainerFromElement(list, d) != null)
-                win.DialogResult = true;
+            if (e.OriginalSource is not DependencyObject d || ItemsControl.ContainerFromElement(list, d) is not ListBoxItem { DataContext: StartApp app }) return;
+            app.IsPicked = true;
+            win.DialogResult = true;
         };
         add.Click += (_, _) => win.DialogResult = true;
-        win.Loaded += (_, _) => { search.Focus(); Keyboard.Focus(search); };
+        win.Loaded += (_, _) => { Count(); search.Focus(); Keyboard.Focus(search); };
 
         if ((show != null ? show(win) : win.ShowDialog()) != true) return null;
-        return (list.SelectedItems.Cast<StartApp>().ToList(), where.SelectedIndex);
+        return (apps.Where(a => a.IsPicked).ToList(), where.SelectedIndex);
     }
 }

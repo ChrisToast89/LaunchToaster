@@ -36,14 +36,36 @@ static class Installer
         var log = new System.Text.StringBuilder($"[{DateTime.Now:u}] Install {AppInfo.Version}\n");
         try
         {
-            var target = Path.GetFullPath(string.IsNullOrWhiteSpace(folder) ? DefaultFolder : folder);
-            var source = Path.GetFullPath(AppContext.BaseDirectory);
+            // A path with a quote in it means the command line was mangled (often "C:\Folder\" --quiet,
+            // where the trailing \ escaped the quote). Refuse it before anything changes.
+            if (folder != null && folder.IndexOfAny(Path.GetInvalidPathChars().Append('"').Append('*').Append('?').ToArray()) >= 0)
+                throw new ArgumentException($"\"{folder}\" isn't a valid folder. If it ended in \\ before a closing quote, leave the \\ off.");
+            var target = Path.TrimEndingDirectorySeparator(Path.GetFullPath(string.IsNullOrWhiteSpace(folder) ? DefaultFolder : folder));
+            var source = Path.TrimEndingDirectorySeparator(Path.GetFullPath(AppContext.BaseDirectory));
             var exe = Path.Combine(target, AppName + ".exe");
             log.AppendLine($"From {source}\nTo   {target}");
-            bool inPlace = string.Equals(source.TrimEnd('\\'), target.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
-            // Uninstall removes the whole folder, so it must be one of ours: new, empty, or an earlier install.
-            // Checked before anything changes, including closing a running shelf.
-            if (!inPlace && UnsafeFolder(target) is { } why) throw new InvalidOperationException(why);
+            bool inPlace = string.Equals(source, target, StringComparison.OrdinalIgnoreCase);
+            var marker = Path.Combine(target, InstallFolder.Marker);
+            // Uninstall removes the whole folder (if it has install.json), so it must be one of ours: new,
+            // empty, an earlier install, or holding only this build's files. Checked before anything
+            // changes, including closing a running shelf.
+            bool ownFolder;
+            if (inPlace)
+            {
+                // Run from where it already is: only claim the folder (write install.json) if it holds
+                // nothing but this build. Otherwise register only, and uninstall leaves the folder alone.
+                if (InstallFolder.IsProtected(target))
+                    throw new InvalidOperationException($"{target} is a drive or a Windows folder. Choose a folder of its own, like {DefaultFolder}.");
+                var build = InstallFolder.BuildFiles(source, listIfNoManifest: false);
+                ownFolder = File.Exists(marker) || (build != null && InstallFolder.Foreign(target, build).Count == 0);
+                if (!ownFolder) log.AppendLine("Folder holds other files: registering only; uninstall will not remove the folder");
+            }
+            else
+            {
+                var build = InstallFolder.BuildFiles(source, listIfNoManifest: true)!;
+                if (InstallFolder.Unsafe(target, build, DefaultFolder) is { } why) throw new InvalidOperationException(why);
+                ownFolder = true;
+            }
 
             // A running copy (under this name or the old one) would lock its files.
             App.RequestRunningInstanceExit();
@@ -52,6 +74,8 @@ static class Installer
             if (!inPlace)
             {
                 Directory.CreateDirectory(target);
+                // Marked as ours before copying, so a failed install can be retried or uninstalled.
+                WriteMarker(marker, target);
                 int copied = CopyTree(source, target);
                 log.AppendLine($"Copied {copied} files");
             }
@@ -87,8 +111,7 @@ static class Installer
                 }
             }
 
-            File.WriteAllText(Path.Combine(target, "install.json"),
-                $"{{ \"version\": \"{AppInfo.Version}\", \"installedAt\": \"{DateTime.Now:o}\", \"folder\": \"{target.Replace("\\", "\\\\")}\" }}");
+            if (ownFolder) WriteMarker(marker, target);
             log.AppendLine("Done");
             File.AppendAllText(LogPath, log.ToString());
             if (!quiet)
@@ -121,7 +144,7 @@ static class Installer
 
             // This exe is running from the folder, so the folder is removed just after we exit. Only a
             // folder --install made (it has install.json) and never a drive root or a personal folder.
-            if (File.Exists(Path.Combine(folder, "install.json")) && !IsProtected(folder))
+            if (File.Exists(Path.Combine(folder, InstallFolder.Marker)) && !InstallFolder.IsProtected(folder))
                 Process.Start(new ProcessStartInfo("cmd.exe", $"/c timeout /t 2 /nobreak >nul & rmdir /s /q \"{folder}\"")
                 {
                     CreateNoWindow = true,
@@ -137,35 +160,9 @@ static class Installer
         }
     }
 
-    /// <summary>Why a folder can't be installed into (it holds other files, or is a drive root or a personal folder); null if it can.</summary>
-    static string? UnsafeFolder(string target)
-    {
-        if (IsProtected(target))
-            return $"{target} is a drive or a Windows folder. Choose a folder of its own, like {DefaultFolder}.";
-        if (Directory.Exists(target) && !File.Exists(Path.Combine(target, "install.json"))
-            && Directory.EnumerateFileSystemEntries(target).Any())
-            return $"{target} already has other files in it, and uninstalling would remove them. Choose a new or empty folder.";
-        return null;
-    }
-
-    /// <summary>Drive roots and the folders Windows keeps for you and itself: never install into or remove these.</summary>
-    static bool IsProtected(string folder)
-    {
-        var full = Path.GetFullPath(folder).TrimEnd('\\');
-        if (Path.GetPathRoot(full)?.TrimEnd('\\').Equals(full, StringComparison.OrdinalIgnoreCase) == true) return true;
-        var special = new[]
-        {
-            Environment.SpecialFolder.UserProfile, Environment.SpecialFolder.Desktop, Environment.SpecialFolder.DesktopDirectory,
-            Environment.SpecialFolder.MyDocuments, Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolder.ApplicationData,
-            Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86, Environment.SpecialFolder.Windows,
-            Environment.SpecialFolder.System, Environment.SpecialFolder.MyPictures, Environment.SpecialFolder.MyMusic,
-            Environment.SpecialFolder.MyVideos, Environment.SpecialFolder.Programs, Environment.SpecialFolder.StartMenu,
-        };
-        var downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
-        return special.Select(Environment.GetFolderPath).Append(downloads).Append(Path.GetDirectoryName(DefaultFolder)!)
-            .Where(p => !string.IsNullOrEmpty(p))
-            .Any(p => p.TrimEnd('\\').Equals(full, StringComparison.OrdinalIgnoreCase));
-    }
+    static void WriteMarker(string marker, string target) =>
+        File.WriteAllText(marker,
+            $"{{ \"version\": \"{AppInfo.Version}\", \"installedAt\": \"{DateTime.Now:o}\", \"folder\": \"{target.Replace("\\", "\\\\")}\" }}");
 
     /// <summary>Copies a published build, retrying briefly on files still locked by an exiting copy.</summary>
     static int CopyTree(string from, string to)

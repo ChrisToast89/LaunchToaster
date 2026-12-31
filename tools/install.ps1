@@ -23,6 +23,9 @@ if (-not $Folder) {
     }
     if (-not $Folder) { $Folder = Join-Path $env:LOCALAPPDATA 'Programs\LaunchToaster' }
 }
+# A trailing \ would escape the closing quote below; a bare drive keeps its root as C:\.
+$Folder = $Folder.TrimEnd('\')
+if ($Folder -match '^[A-Za-z]:$') { $Folder += '\.' }
 $root = Split-Path $PSScriptRoot -Parent
 
 & (Join-Path $PSScriptRoot 'publish.ps1')

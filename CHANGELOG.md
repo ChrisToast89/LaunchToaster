@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.9.1
+
+- **Start with Windows in the menus.** The ⋯ menu and the tray icon's Options now have a Start with Windows check mark, as well as Settings. It now also respects Windows' own switch in Settings > Apps > Startup: if that has turned LaunchToaster off, the check mark shows it off, and turning it on here turns Windows' switch back on.
+- **Add from Start keeps your picks while you search.** Apps now have a tick box. Ticks stay when you search for the next app, so finding and adding several works. Before, a new search dropped the apps picked earlier. The Add button shows how many are ticked.
+- **Add from Start no longer lists readmes, help files, web links and uninstallers** that Start shows under an app's name.
+- **Fixed: an app could be pinned twice.** Pinning an app from Add from Start, or dragging it from the Apps folder, now notices when the same app is already on the shelf as an ordinary shortcut.
+- **Safer, more forgiving self-install.**
+  - A failed install no longer blocks the next try: the folder is marked as LaunchToaster's before any files are copied, and a folder holding only LaunchToaster's own files is accepted.
+  - A copy installed with the setup exe can now be updated with `--install` or `tools\install.ps1`.
+  - `--install` on the folder it's already running from no longer claims a folder that holds other files, so `--uninstall` can't remove them. It registers the app and leaves the folder alone.
+  - `tools\install.ps1` works when the saved install folder ends in a backslash.
+- Builds now include `build-files.txt`, the list of the build's files that the installer checks against.
+
 ## 0.9.0
 
 - **Add from Start.** ⋯ > Add from Start… (also in the tray menu, and as Add apps from Start… on a group's right-click menu) lists every app in your Start menu, Store apps included, with their icons. Type to filter, pick one or several, and add them to the shelf or any group. Start's own menu covers the shelf while it's open, so this replaces dragging from Start.

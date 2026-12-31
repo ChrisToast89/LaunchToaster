@@ -2033,15 +2033,7 @@ public partial class ShelfPanel : UserControl
     bool IsPinnedAlready(string path)
     {
         if (PinnedSection is not { } pinned) return false;
-        if (path.StartsWith(ShellDrop.AppsFolderPrefix, StringComparison.OrdinalIgnoreCase))
-        {
-            var appId = path[ShellDrop.AppsFolderPrefix.Length..];
-            return pinned.Items.Any(i => string.Equals(ShellLink.ReadAppId(i.Path), appId, StringComparison.OrdinalIgnoreCase));
-        }
-        var name = Path.GetFileName(path);
-        var target = ShellLink.ReadTarget(path).Target;
-        return pinned.Items.Any(i => i.FileName.Equals(name, StringComparison.OrdinalIgnoreCase)
-                                     || (target.Length > 0 && ShellLink.ReadTarget(i.Path).Target.Equals(target, StringComparison.OrdinalIgnoreCase)));
+        return pinned.Items.Any(i => ShellLink.PointsAtSameApp(i.Path, path));
     }
 
     /// <summary>Puts apps (library shortcuts, or any dropped/picked file) on the shelf. Shortcuts are copied, so the app stays in its group.</summary>

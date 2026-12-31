@@ -59,8 +59,9 @@ To run the import again later, use ⋯ > Import apps…, or Settings > Library >
 Other ways to add an app:
 
 - **⋯ > Add from Start…** lists every app in your Start menu, Store apps included. Type to find
-  one, pick one or several (Ctrl-click or Shift-click), choose the shelf or a group, and click
-  **Add**. A group's right-click menu has **Add apps from Start…**, which adds straight to it. The
+  one and tick it (click the row, or press Space). Ticks stay when you search again, so you can
+  find and tick several. Choose the shelf or a group, and click **Add**. Double-click adds one
+  app right away. Apps already on the shelf aren't pinned twice. A group's right-click menu has **Add apps from Start…**, which adds straight to it. The
   tray icon has it too.
 - Drop a program, shortcut, file or folder onto a group tile or into an open group.
 - Drop it onto the column to pin it.
@@ -249,8 +250,8 @@ Right-click LaunchToaster's tray icon for a launcher menu:
 - your pinned apps,
 - every group as a submenu of its apps, with their icons,
 - **Show shelf**, **Search…**, **Add from Start…** and **Add app to shelf…**,
-- **Options**: docked or summoned, screen edge, Import apps…, Open library folder, Hide/Show desktop
-  icons, Settings…,
+- **Options**: docked or summoned, screen edge, Start with Windows, Import apps…, Open library
+  folder, Hide/Show desktop icons, Settings…
 - **Restart LaunchToaster**: closes and reopens it, handy if the shelf ever stops responding,
 - **Exit**.
 

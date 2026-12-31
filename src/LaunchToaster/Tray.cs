@@ -115,6 +115,8 @@ sealed class Tray : IDisposable
         edge.DropDownItems.Add(Item("Left", () => _main.SetEdge(DockEdge.Left), _settings.Edge == DockEdge.Left));
         edge.DropDownItems.Add(Item("Right", () => _main.SetEdge(DockEdge.Right), _settings.Edge == DockEdge.Right));
         options.DropDownItems.Add(edge);
+        bool startup = MainWindow.StartsWithWindows();
+        options.DropDownItems.Add(Item("Start with Windows", () => MainWindow.SetStartWithWindows(!startup), startup));
         options.DropDownItems.Add(new ToolStripSeparator());
         options.DropDownItems.Add(Item("Import apps…", () => _main.ShowImport(null)));
         options.DropDownItems.Add(Item("Open library folder", () => ShelfPanel.OpenInExplorer(_settings.LibraryPath)));

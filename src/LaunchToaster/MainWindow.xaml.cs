@@ -435,6 +435,8 @@ public partial class MainWindow : Window
         edge.Items.Add(Item("Left", () => SetEdge(DockEdge.Left), check: S.Edge == DockEdge.Left));
         edge.Items.Add(Item("Right", () => SetEdge(DockEdge.Right), check: S.Edge == DockEdge.Right));
         menu.Items.Add(edge);
+        bool startup = StartsWithWindows();
+        menu.Items.Add(Item("Start with Windows", () => SetStartWithWindows(!startup), check: startup));
         if (HotKeyProblem != null) menu.Items.Add(Item(HotKeyProblem, () => ShowSettings()));
 
         menu.Items.Add(new Separator());
@@ -453,17 +455,29 @@ public partial class MainWindow : Window
 
     void Save() => Panel.SaveSettings();
 
+    /// <summary>Where Windows' Settings > Apps > Startup switch records an entry it turned off.</summary>
+    const string StartupApprovedKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
+
+    /// <summary>On only if the sign-in entry exists and Windows' Startup apps switch hasn't turned it off.</summary>
     public static bool StartsWithWindows()
     {
         using var key = Registry.CurrentUser.OpenSubKey(RunKey);
-        return key?.GetValue(RunValue) is string;
+        if (key?.GetValue(RunValue) is not string) return false;
+        using var approved = Registry.CurrentUser.OpenSubKey(StartupApprovedKey);
+        // The first byte is even when enabled (02, 06) and odd when turned off (03, 07).
+        return approved?.GetValue(RunValue) is not byte[] { Length: > 0 } flags || (flags[0] & 1) == 0;
     }
 
     public static void SetStartWithWindows(bool on)
     {
-        using var key = Registry.CurrentUser.CreateSubKey(RunKey);
-        if (on) key.SetValue(RunValue, $"\"{Environment.ProcessPath}\"");
-        else if (key.GetValue(RunValue) != null) key.DeleteValue(RunValue);
+        using (var key = Registry.CurrentUser.CreateSubKey(RunKey))
+        {
+            if (on) key.SetValue(RunValue, $"\"{Environment.ProcessPath}\"");
+            else if (key.GetValue(RunValue) != null) key.DeleteValue(RunValue);
+        }
+        // Clear Windows' "turned off" mark too, so switching it on here really turns it on.
+        using var approved = Registry.CurrentUser.OpenSubKey(StartupApprovedKey, writable: true);
+        if (approved?.GetValue(RunValue) != null) approved.DeleteValue(RunValue);
     }
 
     /// <summary>Gives the reserved screen strip back. Safe to call more than once.</summary>

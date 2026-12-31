@@ -36,6 +36,11 @@ foreach ($doc in 'USER-GUIDE.md', 'CONFIGURATION.md') {
     if (Test-Path (Join-Path $root "docs\$doc")) { Copy-Item (Join-Path $root "docs\$doc") (Join-Path $dist 'docs') }
 }
 
+# Every file of this build, so --install can tell its own files from anyone else's.
+$manifest = Join-Path $dist 'build-files.txt'
+$files = @(Get-ChildItem $dist -Recurse -File | ForEach-Object { $_.FullName.Substring($dist.Length + 1) }) + 'build-files.txt'
+[IO.File]::WriteAllLines($manifest, ($files | Sort-Object -Unique))
+
 if ($Zip) {
     New-Item -ItemType Directory -Force $artifacts | Out-Null
     $zipPath = Join-Path $artifacts "LaunchToaster-$version-win-x64.zip"

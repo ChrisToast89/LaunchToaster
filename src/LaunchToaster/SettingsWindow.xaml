@@ -221,7 +221,7 @@
                 </WrapPanel>
 
                 <TextBlock Style="{StaticResource Heading}" Text="Startup"/>
-                <CheckBox x:Name="StartupCheck" Content="Start LaunchToaster when I sign in to Windows" Click="Startup_Click"/>
+                <CheckBox x:Name="StartupCheck" Content="Start with Windows (when you sign in)" Click="Startup_Click"/>
             </StackPanel>
         </ScrollViewer>
     </DockPanel>

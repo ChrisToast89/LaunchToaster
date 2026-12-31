@@ -58,6 +58,43 @@ public static class ShellLink
         finally { Marshal.FreeCoTaskMem(pidl); }
     }
 
+    /// <summary>
+    /// The file a desktop app's Apps-folder ID points at: the ID is either a full path or a known
+    /// folder's GUID plus a path inside it ("{6D809377-...}\Vendor\app.exe"). Null for Store apps and links.
+    /// </summary>
+    public static string? AppIdFilePath(string appId)
+    {
+        if (appId.Contains("://")) return null;
+        if (appId.StartsWith('{') && appId.IndexOf("}\\", StringComparison.Ordinal) is int end and > 0
+            && Guid.TryParse(appId[..(end + 1)], out var folderId))
+        {
+            if (SHGetKnownFolderPath(folderId, 0, IntPtr.Zero, out var dir) != 0 || dir == IntPtr.Zero) return null;
+            try { return Path.Combine(Marshal.PtrToStringUni(dir)!, appId[(end + 2)..]); }
+            finally { Marshal.FreeCoTaskMem(dir); }
+        }
+        return Path.IsPathFullyQualified(appId) ? appId : null;
+    }
+
+    /// <summary>
+    /// Whether the shortcut at linkPath already opens the app given by source (a file, or a
+    /// shell:AppsFolder path): same app ID, same target file, or the same name for an Apps-folder app.
+    /// </summary>
+    public static bool PointsAtSameApp(string linkPath, string source)
+    {
+        const string apps = @"shell:AppsFolder\";
+        if (source.StartsWith(apps, StringComparison.OrdinalIgnoreCase))
+        {
+            var appId = source[apps.Length..];
+            if (string.Equals(ReadAppId(linkPath), appId, StringComparison.OrdinalIgnoreCase)) return true;
+            if (AppIdFilePath(appId) is { } file && ReadTarget(linkPath).Target.Equals(file, StringComparison.OrdinalIgnoreCase)) return true;
+            return DisplayNameOf(source) is { } name
+                   && Path.GetFileName(linkPath).Equals(Library.SafeFileName(name) + ".lnk", StringComparison.OrdinalIgnoreCase);
+        }
+        if (Path.GetFileName(linkPath).Equals(Path.GetFileName(source), StringComparison.OrdinalIgnoreCase)) return true;
+        var target = ReadTarget(source).Target;
+        return target.Length > 0 && ReadTarget(linkPath).Target.Equals(target, StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>Returns the target path and arguments of a .lnk, or the URL of a .url file. Empty when unknown.</summary>
     public static (string Target, string Arguments) ReadTarget(string path)
     {
@@ -222,6 +259,9 @@ public static class ShellLink
 
     const uint SIGDN_PARENTRELATIVEPARSING = 0x80018001;
     const uint SIGDN_NORMALDISPLAY = 0;
+
+    [DllImport("shell32.dll")]
+    static extern int SHGetKnownFolderPath([MarshalAs(UnmanagedType.LPStruct)] Guid rfid, uint dwFlags, IntPtr hToken, out IntPtr ppszPath);
 
     [DllImport("shell32.dll")]
     static extern int SHGetNameFromIDList(IntPtr pidl, uint sigdnName, out IntPtr ppszName);

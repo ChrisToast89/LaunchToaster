@@ -77,7 +77,7 @@ Imported packages are unpacked to `%APPDATA%\LaunchToaster\Icon packs\<name>`.
 
 | Setting | Default | What it does |
 |---|---|---|
-| Start LaunchToaster when I sign in to Windows | Off; the setup offers it, ticked | Adds LaunchToaster to your sign-in apps (`HKCU\...\CurrentVersion\Run`) |
+| Start with Windows (when you sign in) | Off; the setup offers it, ticked | Adds LaunchToaster to your sign-in apps (`HKCU\...\CurrentVersion\Run`). Also in the ⋯ menu and the tray icon's Options. Shows as off if Windows' Settings > Apps > Startup has it turned off; turning it on here turns that back on too. |
 
 ## Settings you change from the shelf
 

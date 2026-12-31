@@ -6,6 +6,10 @@ A tidy, vertical app launcher for Windows 11 that sits on the edge of your scree
 [![Latest release](https://img.shields.io/github/v/release/ChrisToast89/LaunchToaster)](https://github.com/ChrisToast89/LaunchToaster/releases/latest)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
+<p align="center">
+  <img src="docs/screenshots/hero-desktop.jpg" width="100%" alt="LaunchToaster docked on the left edge of a Windows 11 desktop, with its AI group open beside the column">
+</p>
+
 LaunchToaster keeps your apps in a single column of icons along the left or right edge. Your
 favorites are pinned at the top. Everything else lives in **groups**, one colored tile each, which
 open beside the column when you click them or rest the cursor on them. It doesn't replace the Start
